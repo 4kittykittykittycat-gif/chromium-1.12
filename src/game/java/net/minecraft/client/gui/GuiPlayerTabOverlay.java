@@ -77,7 +77,9 @@ public class GuiPlayerTabOverlay extends Gui {
 		int j = 0;
 
 		for (NetworkPlayerInfo networkplayerinfo : list) {
-			int k = this.mc.fontRendererObj.getStringWidth(this.getPlayerName(networkplayerinfo));
+			int k = this.mc.fontRendererObj.getStringWidth(
+					eaglercraftonline.ChromiumTag.prefix(networkplayerinfo.getGameProfile().getName())
+							+ this.getPlayerName(networkplayerinfo));
 			i = Math.max(i, k);
 
 			if (scoreObjectiveIn != null && scoreObjectiveIn.getRenderType() != IScoreCriteria.EnumRenderType.HEARTS) {
@@ -184,12 +186,13 @@ public class GuiPlayerTabOverlay extends Gui {
 				}
 
 				String s4 = this.getPlayerName(networkplayerinfo1);
+				String tag = eaglercraftonline.ChromiumTag.prefix(networkplayerinfo1.getGameProfile().getName());
 
 				if (networkplayerinfo1.getGameType() == GameType.SPECTATOR) {
-					this.mc.fontRendererObj.drawStringWithShadow(TextFormatting.ITALIC + s4, (float) j2, (float) k2,
+					this.mc.fontRendererObj.drawStringWithShadow(tag + TextFormatting.ITALIC + s4, (float) j2, (float) k2,
 							-1862270977);
 				} else {
-					this.mc.fontRendererObj.drawStringWithShadow(s4, (float) j2, (float) k2, -1);
+					this.mc.fontRendererObj.drawStringWithShadow(tag + s4, (float) j2, (float) k2, -1);
 				}
 
 				if (scoreObjectiveIn != null && networkplayerinfo1.getGameType() != GameType.SPECTATOR) {

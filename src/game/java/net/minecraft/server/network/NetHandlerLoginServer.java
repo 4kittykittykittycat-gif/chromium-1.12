@@ -96,6 +96,9 @@ public class NetHandlerLoginServer implements INetHandlerLoginServer, ITickable 
 
 	public void tryAcceptPlayer() {
 		String s = this.server.getConfigurationManager().allowUserToConnect(this.loginGameProfile);
+		if (s == null && !net.lax1dude.eaglercraft.sp.SingleplayerServerController.PLAYER_CHANNEL.equals(this.networkManager.playerChannel)) {
+			s = eaglercraftonline.RealmGuard.banMessage(this.server, this.loginGameProfile.getName());
+		}
 		if (s != null) {
 			this.func_194026_b(new TextComponentString(s));
 		} else {

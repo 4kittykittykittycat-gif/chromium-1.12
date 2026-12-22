@@ -95,8 +95,7 @@ public class GuiOptions extends GuiScreen {
 				I18n.format("options.chat.title")));
 		this.buttonList.add(new GuiButton(105, this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20,
 				I18n.format("options.resourcepack")));
-	/*	this.buttonList.add(new GuiButton(300, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20,
-				I18n.format("options.misc"))); */
+		this.buttonList.add(new GuiButton(300, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, "Credits..."));
 		this.buttonList.add(new GuiButton(200, this.width / 2 - 100, this.height / 6 + 168, I18n.format("gui.done")));
 	}
 
@@ -140,6 +139,11 @@ public class GuiOptions extends GuiScreen {
 	 */
 	protected void actionPerformed(GuiButton button) throws IOException {
 		if (button.enabled) {
+			if (button.id == 300) {
+				this.mc.displayGuiScreen(new net.peyton.eagler.gui.GuiCredits(this, "/assets/eagler/credits.txt"));
+				return;
+			}
+
 			if (button.id < 100 && button instanceof GuiOptionButton) {
 				GameSettings.Options gamesettings$options = ((GuiOptionButton) button).returnEnumOptions();
 				this.settings.setOptionValue(gamesettings$options, 1);

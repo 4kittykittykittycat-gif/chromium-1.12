@@ -42,7 +42,7 @@ public abstract class GuiListExtended extends GuiSlot {
 
 			if (i >= 0) {
 				int j = this.left + this.width / 2 - this.getListWidth() / 2 + 2;
-				int k = this.top + 4 - this.getAmountScrolled() + i * this.slotHeight + this.headerPadding;
+				int k = this.top + 4 - this.getAmountScrolled() + i * this.slotHeight + this.headerPadding + this.rowShift(i);
 				int l = mouseX - j;
 				int i1 = mouseY - k;
 
@@ -59,7 +59,7 @@ public abstract class GuiListExtended extends GuiSlot {
 	public boolean mouseReleased(int p_148181_1_, int p_148181_2_, int p_148181_3_) {
 		for (int i = 0; i < this.getSize(); ++i) {
 			int j = this.left + this.width / 2 - this.getListWidth() / 2 + 2;
-			int k = this.top + 4 - this.getAmountScrolled() + i * this.slotHeight + this.headerPadding;
+			int k = this.top + 4 - this.getAmountScrolled() + i * this.slotHeight + this.headerPadding + this.rowShift(i);
 			int l = p_148181_1_ - j;
 			int i1 = p_148181_2_ - k;
 			this.getListEntry(i).mouseReleased(i, p_148181_1_, p_148181_2_, p_148181_3_, l, i1);

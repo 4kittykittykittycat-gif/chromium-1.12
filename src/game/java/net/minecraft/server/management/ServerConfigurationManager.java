@@ -169,6 +169,7 @@ public abstract class ServerConfigurationManager {
 				entity.forceSpawn = false;
 			}
 		}
+		eaglercraftonline.RealmGuard.joined(playerIn); // Realms secure mode
 	}
 
 	/**
@@ -205,7 +206,7 @@ public abstract class ServerConfigurationManager {
 			if (scoreobjective != null && !set.contains(scoreobjective)) {
 				List<Packet> packets = scoreboardIn.getCreatePackets(scoreobjective);
 				for (int i1 = 0; i1 < packets.size(); i1++) {
-					Packet<?> packet = packets.get(i);
+					Packet<?> packet = packets.get(i1);
 					playerIn.connection.sendPacket(packet);
 				}
 
@@ -497,8 +498,7 @@ public abstract class ServerConfigurationManager {
 
 	public void updatePermissionLevel(EntityPlayerMP player) {
 		int i = 0;
-		i = this.mcServer.isSinglePlayer() && this.mcServer.worldServers[0].getWorldInfo().areCommandsAllowed() ? 4 : i;
-		i = this.commandsAllowedForAll ? 4 : i;
+		i = this.canSendCommands(player.getGameProfile()) ? 4 : i;
 		this.sendPlayerPermissionLevel(player, i);
 	}
 
@@ -845,6 +845,8 @@ public abstract class ServerConfigurationManager {
 	private void setPlayerGameTypeBasedOnOther(EntityPlayerMP target, EntityPlayerMP source, World worldIn) {
 		if (source != null) {
 			target.interactionManager.setGameType(source.interactionManager.getGameType());
+		} else if (eaglercraftonline.RealmGuard.isOpen() && !target.getName().equalsIgnoreCase(this.mcServer.getServerOwner())) {
+			target.interactionManager.setGameType(eaglercraftonline.RealmGuard.guestMode); // Realms: like the host when it opened
 		} else if (this.gameType != null) {
 			target.interactionManager.setGameType(this.gameType);
 		}

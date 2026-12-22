@@ -9,3 +9,6 @@ What we changed (each changed file is in the git history after the first commit,
 - Left out the OptiFine classes (net.optifine, and a copy in net.peyton.eagler.resources.StrUtils) that his source contained: OptiFine's
   code isn't his or ours to share. The game code that called them is vanilla again, and chunk building is our own (RenderGlobal).
   This means custom item models and textures in OptiFine's resource pack format don't work.
+- Added Eaglercraft Online's features (src/main/java/eaglercraftonline and eaglercraftonline/): Regions, Top servers, Realms with Secure Mode,
+  accounts, the Chromium tag. Each hook in his and the game's files is marked with a comment or a call to eaglercraftonline.
+- The outside relays and the pop-up on first start are gone; his credits are in Options > Credits.

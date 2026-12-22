@@ -114,6 +114,15 @@ public class GuiTextField extends Gui {
 		return this.text.substring(i, j);
 	}
 
+	/** Changes the text and leaves the cursor where it is. */
+	public void updateText(String textIn) {
+		if (this.validator.apply(textIn)) {
+			int cursor = this.cursorPosition;
+			this.text = textIn.length() > this.maxStringLength ? textIn.substring(0, this.maxStringLength) : textIn;
+			this.setCursorPosition(cursor);
+		}
+	}
+
 	public void setValidator(Predicate<String> theValidator) {
 		this.validator = theValidator;
 	}

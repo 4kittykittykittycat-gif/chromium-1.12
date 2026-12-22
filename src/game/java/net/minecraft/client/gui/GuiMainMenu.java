@@ -38,7 +38,6 @@ import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.WorldServerDemo;
 import net.minecraft.world.storage.ISaveFormat;
 import net.minecraft.world.storage.WorldInfo;
-import net.peyton.eagler.gui.GuiCredits;
 import net.lax1dude.eaglercraft.profile.*;
 
 public class GuiMainMenu extends GuiScreen {
@@ -153,11 +152,6 @@ public class GuiMainMenu extends GuiScreen {
 	 * beforehand.
 	 */
 	public void initGui() {
-		if (!this.mc.gameSettings.hasSeenFirstLoad) {
-			this.mc.displayGuiScreen(new GuiScreenFirstLoad(this.mc.gameSettings));
-			return;
-		}
-
 		viewportTexture = new MainMenuSkyboxTexture(256, 256);
 		this.backgroundTexture = this.mc.getTextureManager().getDynamicTextureLocation("background", this.viewportTexture);
 		viewportTexture2 = new MainMenuSkyboxTexture(256, 256);
@@ -197,8 +191,7 @@ public class GuiMainMenu extends GuiScreen {
 		this.buttonList.add(new GuiButton(1, this.width / 2 - 100, p_73969_1_, I18n.format("menu.singleplayer")));
 		this.buttonList.add(
 				new GuiButton(2, this.width / 2 - 100, p_73969_1_ + p_73969_2_ * 1, I18n.format("menu.multiplayer")));
-		this.buttonList
-				.add(new GuiButton(14, this.width / 2 - 100, p_73969_1_ + p_73969_2_ * 2, I18n.format("menu.credits")));
+		this.buttonList.add(new GuiButton(20, this.width / 2 - 100, p_73969_1_ + p_73969_2_ * 2, "Realms")); // Eaglercraft Online
 	}
 
 	/**
@@ -237,6 +230,10 @@ public class GuiMainMenu extends GuiScreen {
 			this.mc.displayGuiScreen(new GuiMultiplayer(this));
 		}
 
+		if (button.id == 20) {
+			this.mc.displayGuiScreen(new eaglercraftonline.RealmsScreen(this));
+		}
+
 		if (button.id == 4) {
 			this.mc.displayGuiScreen(new GuiScreenEditProfile(this));
 		}
@@ -256,9 +253,6 @@ public class GuiMainMenu extends GuiScreen {
 			}
 		}
 
-		if (button.id == 14) {
-			this.mc.displayGuiScreen(new GuiCredits(this, "/assets/eagler/credits.txt"));
-		}
 	}
 
 	public void confirmClicked(boolean result, int id) {
@@ -486,15 +480,25 @@ public class GuiMainMenu extends GuiScreen {
 		GlStateManager.scale(f, f, f);
 		this.drawCenteredString(this.fontRendererObj, this.splashText, 0, -8, -256);
 		GlStateManager.popMatrix();
-		String s = "Minecraft 1.12.2";
+
+		// Eaglercraft Online: account line under the buttons, as in 1.14.4
+		String acct = "Current Account: " + net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
+		this.drawCenteredString(this.fontRendererObj, acct, this.width / 2, this.height / 4 + 48 + 72 + 12 + 26, 0xB070C0);
+
+		// one line at the bottom, or two when the window is too narrow for it and the copyright line
+		String s = EaglercraftVersion.mainMenuStringA;
+		String by = EaglercraftVersion.mainMenuStringB;
 
 		if (this.mc.isDemo()) {
 			s = s + " Demo";
 		}
 
-		this.drawString(this.fontRendererObj, s, 2, this.height - 20, -1);
-		this.drawString(this.fontRendererObj, "Eaglercraft 1.12.2 (" + EaglercraftVersion.projectOriginVersion + ")", 2,
-				this.height - 10, -1);
+		if (this.fontRendererObj.getStringWidth(s + " " + by) + 10 < this.field_193979_N) {
+			this.drawString(this.fontRendererObj, s + " " + by, 2, this.height - 10, -1);
+		} else {
+			this.drawString(this.fontRendererObj, s, 2, this.height - 20, -1);
+			this.drawString(this.fontRendererObj, by, 2, this.height - 10, -1);
+		}
 		this.drawString(this.fontRendererObj, "Resources copyright Mojang AB", this.field_193979_N, this.height - 10,
 				-1);
 

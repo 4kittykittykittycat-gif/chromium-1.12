@@ -243,11 +243,7 @@ public class SingleplayerServerController {
 								packetData.contents.length);
 					}
 				} else {
-					// logger.warn("Recieved packet on IPC channel '{}', forwarding to
-					// PlatformWebRTC even though the channel should be mapped",
-					// packetData.channel);
-					// just to be safe
-					// PlatformWebRTC.serverLANWritePacket(packetData.channel, packetData.contents);
+					eaglercraftonline.RealmHost.fromServer(packetData.channel, packetData.contents);
 				}
 			}
 		}
@@ -365,6 +361,9 @@ public class SingleplayerServerController {
 		}
 		case IPCPacket0CPlayerChannel.ID: {
 			IPCPacket0CPlayerChannel pkt = (IPCPacket0CPlayerChannel) ipc;
+			if (!pkt.open) {
+				eaglercraftonline.RealmHost.channelClosed(pkt.channel);
+			}
 //			if(!pkt.open) {
 //				if(pkt.channel.equals(PLAYER_CHANNEL)) {
 //					LANServerController.closeLAN();

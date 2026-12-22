@@ -912,7 +912,13 @@ public class NetHandlerPlayClient implements INetHandlerPlayClient {
 	 * Prints a chatmessage in the chat GUI
 	 */
 	public void handleChat(SPacketChat packetIn) {
-		this.gameController.ingameGUI.func_191742_a(packetIn.func_192590_c(), packetIn.getChatComponent());
+		if (packetIn.func_192590_c() == net.minecraft.util.text.ChatType.GAME_INFO) {
+			this.gameController.ingameGUI.func_191742_a(packetIn.func_192590_c(), packetIn.getChatComponent());
+			return;
+		}
+		if (eaglercraftonline.RealmHost.onChat(packetIn.getChatComponent())) return; // Realms host tools data, not shown
+		this.gameController.ingameGUI.func_191742_a(packetIn.func_192590_c(),
+				eaglercraftonline.ChromiumTag.chat(packetIn.getChatComponent()));
 	}
 
 	/**

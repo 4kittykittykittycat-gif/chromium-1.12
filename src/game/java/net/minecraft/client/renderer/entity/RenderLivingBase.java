@@ -348,6 +348,9 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
 
 			if (d0 < (double) (f * f)) {
 				String s = entity.getDisplayName().getFormattedText();
+				if (entity instanceof net.minecraft.entity.player.EntityPlayer) {
+					s = eaglercraftonline.ChromiumTag.prefix(entity.getName()) + s;
+				}
 				GlStateManager.alphaFunc(516, 0.1F);
 				this.renderEntityName(entity, x, y, z, s, d0);
 			}

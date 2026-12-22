@@ -31,10 +31,13 @@ public class EaglercraftVersion {
 	public static final EaglercraftUUID legacyClientUUIDInSharedWorld = EagUtils
 			.makeClientBrandUUIDLegacy(projectOriginName);
 
+	// Eaglercraft Online version: U1, then U2... (the build writes it from the VERSION file)
+	public static final String eaglercraftOnlineUpdate = "U1";
+
 	// Miscellaneous variables:
 
-	public static final String mainMenuStringA = "Minecraft 1.12";
-	public static final String mainMenuStringB = projectOriginName + " " + projectOriginVersion;
+	public static final String mainMenuStringA = "Minecraft 1.12.2";
+	public static final String mainMenuStringB = eaglercraftOnlineUpdate + " by maz_35";
 	public static final String mainMenuStringC = "";
 	public static final String mainMenuStringD = "Resources Copyright Mojang AB";
 

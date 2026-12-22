@@ -59,6 +59,29 @@ public class ServerList {
 		this.loadServerList();
 	}
 
+	/** Top Servers (name and address each), as in 1.14.4: pinged like the others, never saved. */
+	private ServerList(Minecraft mcIn, List<String[]> top) {
+		this.mc = mcIn;
+		for (String[] t : top) {
+			String addr = t[1], lc = addr.toLowerCase();
+			if (!lc.startsWith("ws://") && !lc.startsWith("wss://") && !lc.startsWith("java://")) {
+				addr = "java://" + addr;
+			}
+			ServerData dat = new ServerData(t[0], addr, false);
+			this.allServers.add(dat);
+			this.servers.add(dat);
+		}
+	}
+
+	private static ServerList lastTop = null;
+
+	public static ServerList createTopServers(Minecraft mc, List<String[]> top) {
+		if (lastTop != null) {
+			lastTop.freeServerIcons();
+		}
+		return lastTop = new ServerList(mc, top);
+	}
+
 	public static void initServerList(Minecraft mc) {
 		instance = new ServerList(mc);
 	}

@@ -1,3 +1,6 @@
+ Eaglercraft Online 1.12.2
+ Based on Eaglercraft 1.12.2 by PeytonPlayz585
+
  §1This §1port §1was §1created §1by §1PeytonPlayz585§r
 
  §4TO §4THE §4MICROSOFT/MOJANG §4EMPLOYEE §4ASSIGNED §4TO §4STALK §4LAX1DUDE, §4THIS §4PROJECT §4WAS §4NOT §4MADE §4BY §4HIM!§r

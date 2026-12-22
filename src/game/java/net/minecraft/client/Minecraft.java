@@ -536,6 +536,11 @@ public class Minecraft implements IThreadListener {
 
 		ServerList.initServerList(this);
 		EaglerProfile.read();
+		try {
+			eaglercraftonline.EaglercraftOnlineAccounts.applyName(); // signed-in account from the launcher or an earlier visit
+		} catch (Throwable t) {
+			LOGGER.error("Could not apply the signed-in account", t);
+		}
 		ServerCookieDataStore.load();
 
 		if (this.serverName != null) {
@@ -887,11 +892,16 @@ public class Minecraft implements IThreadListener {
 			}
 		}
 
+		// Eaglercraft Online Realms: players' packets every frame (lower ping), and the public list's picture
+		eaglercraftonline.RealmHost.frame();
+
 		this.updateDisplay();
 		this.checkGLError("Post render");
 		++this.fpsCounter;
 
-		boolean flag = this.isSingleplayer() && this.currentScreen != null && this.currentScreen.doesGuiPauseGame();
+		// a world open as a realm never pauses: players are in it
+		boolean flag = this.isSingleplayer() && this.currentScreen != null && this.currentScreen.doesGuiPauseGame()
+				&& !eaglercraftonline.RealmHost.isHosting();
 		if (this.isGamePaused != flag) {
 			if (this.isGamePaused) {
 				this.field_193996_ah = this.timer.field_194147_b;
@@ -1203,6 +1213,9 @@ public class Minecraft implements IThreadListener {
 		if (this.rightClickDelayTimer > 0) {
 			--this.rightClickDelayTimer;
 		}
+
+		eaglercraftonline.EaglercraftOnlineAccounts.tick(); // account and skin from the launcher or the account screens
+		eaglercraftonline.ChromiumTag.tick(); // logo next to Chromium players' names
 
 		if (!this.isGamePaused) {
 			this.ingameGUI.updateTick();

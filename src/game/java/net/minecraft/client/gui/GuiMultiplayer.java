@@ -97,6 +97,9 @@ public class GuiMultiplayer extends GuiScreen {
 	public void updateScreen() {
 		super.updateScreen();
 		this.savedServerList.updateServerPing();
+		if (this.serverListSelector.updateTopServers()) {
+			this.selectServer(this.serverListSelector.getSelected());
+		}
 	}
 
 	/**
@@ -168,7 +171,7 @@ public class GuiMultiplayer extends GuiScreen {
 			this.deletingServer = false;
 
 			if (result && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
-				this.savedServerList.removeServerData(this.serverListSelector.getSelected());
+				this.savedServerList.removeServerData(this.serverListSelector.getSelected() - this.serverListSelector.getTopSize());
 				this.savedServerList.saveServerList();
 				this.serverListSelector.setSelectedSlotIndex(-1);
 				this.serverListSelector.updateOnlineServers(this.savedServerList);
@@ -226,14 +229,16 @@ public class GuiMultiplayer extends GuiScreen {
 		GuiListExtended.IGuiListEntry guilistextended$iguilistentry = i < 0 ? null
 				: this.serverListSelector.getListEntry(i);
 
+		int top = this.serverListSelector.getTopSize();
+
 		if (keyCode == 63) {
 			this.refreshServerList();
 		} else {
 			if (i >= 0) {
 				if (keyCode == 200) {
 					if (isShiftKeyDown()) {
-						if (i > 0 && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
-							this.savedServerList.swapServers(i, i - 1);
+						if (i > top && guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+							this.savedServerList.swapServers(i - top, i - top - 1);
 							this.selectServer(this.serverListSelector.getSelected() - 1);
 							this.serverListSelector.scrollBy(-this.serverListSelector.getSlotHeight());
 							this.serverListSelector.updateOnlineServers(this.savedServerList);
@@ -246,13 +251,13 @@ public class GuiMultiplayer extends GuiScreen {
 					}
 				} else if (keyCode == 208) {
 					if (isShiftKeyDown()) {
-						if (i < this.savedServerList.countServers() - 1) {
-							this.savedServerList.swapServers(i, i + 1);
+						if (i >= top && i - top < this.savedServerList.countServers() - 1) {
+							this.savedServerList.swapServers(i - top, i - top + 1);
 							this.selectServer(i + 1);
 							this.serverListSelector.scrollBy(this.serverListSelector.getSlotHeight());
 							this.serverListSelector.updateOnlineServers(this.savedServerList);
 						}
-					} else if (i < this.serverListSelector.getSize()) {
+					} else if (i < this.serverListSelector.getSize() - 1) {
 						this.selectServer(this.serverListSelector.getSelected() + 1);
 						this.serverListSelector.scrollBy(this.serverListSelector.getSlotHeight());
 					} else {
@@ -276,8 +281,10 @@ public class GuiMultiplayer extends GuiScreen {
 		this.hoveringText = null;
 		this.drawDefaultBackground();
 		this.serverListSelector.drawScreen(mouseX, mouseY, partialTicks);
-		this.drawCenteredString(this.fontRendererObj, I18n.format("multiplayer.title"), this.width / 2, 20, 16777215);
+		this.drawCenteredString(this.fontRendererObj, I18n.format("multiplayer.title"),
+				Math.max(this.width / 2, 152 + this.fontRendererObj.getStringWidth(I18n.format("multiplayer.title")) / 2), 20, 16777215);
 		super.drawScreen(mouseX, mouseY, partialTicks);
+		eaglercraftonline.RegionsScreen.drawChip(this, mouseX, mouseY);
 
 		if (this.hoveringText != null) {
 			this.drawHoveringText(Lists.newArrayList(Splitter.on("\n").split(this.hoveringText)), mouseX, mouseY);
@@ -308,7 +315,7 @@ public class GuiMultiplayer extends GuiScreen {
 		if (guilistextended$iguilistentry != null) {
 			this.btnSelectServer.enabled = true;
 
-			if (guilistextended$iguilistentry instanceof ServerListEntryNormal) {
+			if (guilistextended$iguilistentry instanceof ServerListEntryNormal && index >= this.serverListSelector.getTopSize()) {
 				this.btnEditServer.enabled = true;
 				this.btnDeleteServer.enabled = true;
 			}
@@ -323,6 +330,11 @@ public class GuiMultiplayer extends GuiScreen {
 	 * Called when the mouse is clicked. Args : mouseX, mouseY, clickedButton
 	 */
 	protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+		if (mouseButton == 0 && eaglercraftonline.RegionsScreen.overChip(mouseX, mouseY)) {
+			eaglercraftonline.RegionsScreen.click();
+			this.mc.displayGuiScreen(new eaglercraftonline.RegionsScreen(this));
+			return;
+		}
 		super.mouseClicked(mouseX, mouseY, mouseButton);
 		this.serverListSelector.mouseClicked(mouseX, mouseY, mouseButton);
 	}
@@ -340,16 +352,18 @@ public class GuiMultiplayer extends GuiScreen {
 	}
 
 	public boolean canMoveUp(ServerListEntryNormal p_175392_1_, int p_175392_2_) {
-		return p_175392_2_ > 0;
+		return p_175392_2_ > this.serverListSelector.getTopSize();
 	}
 
 	public boolean canMoveDown(ServerListEntryNormal p_175394_1_, int p_175394_2_) {
-		return p_175394_2_ < this.savedServerList.countServers() - 1;
+		int top = this.serverListSelector.getTopSize();
+		return p_175394_2_ >= top && p_175394_2_ - top < this.savedServerList.countServers() - 1;
 	}
 
 	public void moveServerUp(ServerListEntryNormal p_175391_1_, int p_175391_2_, boolean p_175391_3_) {
-		int i = p_175391_3_ ? 0 : p_175391_2_ - 1;
-		this.savedServerList.swapServers(p_175391_2_, i);
+		int top = this.serverListSelector.getTopSize();
+		int i = p_175391_3_ ? top : p_175391_2_ - 1;
+		this.savedServerList.swapServers(p_175391_2_ - top, i - top);
 
 		if (this.serverListSelector.getSelected() == p_175391_2_) {
 			this.selectServer(i);
@@ -359,8 +373,9 @@ public class GuiMultiplayer extends GuiScreen {
 	}
 
 	public void moveServerDown(ServerListEntryNormal p_175393_1_, int p_175393_2_, boolean p_175393_3_) {
-		int i = p_175393_3_ ? this.savedServerList.countServers() - 1 : p_175393_2_ + 1;
-		this.savedServerList.swapServers(p_175393_2_, i);
+		int top = this.serverListSelector.getTopSize();
+		int i = p_175393_3_ ? top + this.savedServerList.countServers() - 1 : p_175393_2_ + 1;
+		this.savedServerList.swapServers(p_175393_2_ - top, i - top);
 
 		if (this.serverListSelector.getSelected() == p_175393_2_) {
 			this.selectServer(i);

@@ -92,6 +92,10 @@ public class EaglerIntegratedServerWorker {
 		return currentProcess;
 	}
 
+	/** Every player gets their own chunks, so a realm sends fewer of them. */
+	private static final int REALM_VIEW_DISTANCE = 6;
+	private static int realmSavedViewDistance = -1;
+
 	public static boolean getChannelExists(String channel) {
 		return openChannels.containsKey(channel);
 	}
@@ -259,6 +263,22 @@ public class EaglerIntegratedServerWorker {
 				break;
 			}
 			case IPCPacket17ConfigureLAN.ID: {
+				// Eaglercraft Online Realms: the world was opened or closed as a realm
+				IPCPacket17ConfigureLAN pkt = (IPCPacket17ConfigureLAN) ipc;
+				boolean realmOpen = pkt.iceServers.contains(eaglercraftonline.RealmHost.MARK_OPEN);
+				if (currentProcess != null && (realmOpen || pkt.iceServers.contains(eaglercraftonline.RealmHost.MARK_CLOSE))) {
+					eaglercraftonline.RealmGuard.setOpen(realmOpen, pkt.iceServers.contains(eaglercraftonline.RealmHost.MARK_SECURE));
+					eaglercraftonline.RealmGuard.guestMode = GameType.getByID(pkt.gamemode);
+					net.minecraft.server.management.ServerConfigurationManager pl = currentProcess.getConfigurationManager();
+					if (realmOpen) {
+						if (realmSavedViewDistance <= 0) realmSavedViewDistance = pl.getViewDistance();
+						int capped = Math.max(3, Math.min(realmSavedViewDistance, REALM_VIEW_DISTANCE));
+						if (capped != pl.getViewDistance()) pl.setViewDistance(capped);
+					} else {
+						if (realmSavedViewDistance > 0) pl.setViewDistance(realmSavedViewDistance);
+						realmSavedViewDistance = -1;
+					}
+				}
 				break;
 			}
 			case IPCPacket18ClearPlayers.ID: {

@@ -32,6 +32,7 @@ jobs:
           free -h
       - name: Build
         run: |
+          sed -i "s/eaglercraftOnlineUpdate = \"U[0-9]*\"/eaglercraftOnlineUpdate = \"$(tr -d ' \n\r' < VERSION)\"/" src/main/java/net/lax1dude/eaglercraft/EaglercraftVersion.java
           mkdir -p wasm_gc_teavm/javascript_dist
           (cd wasm_gc_teavm && S=../src/wasm-gc-teavm-bootstrap/js && java -jar buildtools/closure-compiler.jar --compilation_level ADVANCED_OPTIMIZATIONS --assume_function_wrapper --emit_use_strict --isolation_mode IIFE --js $S/externs.js $S/main.js --js_output_file javascript_dist/bootstrap.js)
           ./gradlew --console=plain wasm_gc_teavm:makeMainWasmClientBundle 2>&1 | tee /tmp/build.log

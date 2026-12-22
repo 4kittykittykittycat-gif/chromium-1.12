@@ -115,7 +115,7 @@ public abstract class GuiSlot {
 	 * Return the height of the content being scrolled
 	 */
 	protected int getContentHeight() {
-		return this.getSize() * this.slotHeight + this.headerPadding;
+		return this.getSize() * this.slotHeight + this.headerPadding + this.rowShift(this.getSize());
 	}
 
 	protected abstract void drawBackground();
@@ -138,11 +138,35 @@ public abstract class GuiSlot {
 	protected void renderDecorations(int mouseXIn, int mouseYIn) {
 	}
 
+	/** How many extra pixels there are above row {@code i} (headings between rows). */
+	protected int rowShift(int i) {
+		return 0;
+	}
+
+	/** The row at {@code y} pixels below the first one, or -1 between rows. */
+	private int rowAt(int y) {
+		if (y < 0) {
+			return -1;
+		}
+		int size = this.getSize();
+		int i = y / this.slotHeight;
+		if (i < size && this.rowShift(i) == 0) {
+			return i;
+		}
+		for (int row = Math.min(i, size - 1); row >= 0; --row) {
+			int top = row * this.slotHeight + this.rowShift(row);
+			if (y >= top) {
+				return y < top + this.slotHeight ? row : -1;
+			}
+		}
+		return -1;
+	}
+
 	public int getSlotIndexFromScreenCoords(int posX, int posY) {
 		int i = this.left + this.width / 2 - this.getListWidth() / 2;
 		int j = this.left + this.width / 2 + this.getListWidth() / 2;
 		int k = posY - this.top - this.headerPadding + (int) this.amountScrolled - 4;
-		int l = k / this.slotHeight;
+		int l = this.rowAt(k);
 		return posX < this.getScrollBarX() && posX >= i && posX <= j && l >= 0 && k >= 0 && l < this.getSize() ? l : -1;
 	}
 
@@ -328,7 +352,7 @@ public abstract class GuiSlot {
 				int i = (this.width - this.getListWidth()) / 2;
 				int j = (this.width + this.getListWidth()) / 2;
 				int k = this.mouseY - this.top - this.headerPadding + (int) this.amountScrolled - 4;
-				int l = k / this.slotHeight;
+				int l = this.rowAt(k);
 
 				if (l < this.getSize() && this.mouseX >= i && this.mouseX <= j && l >= 0 && k >= 0) {
 					this.elementClicked(l, false, this.mouseX, this.mouseY);
@@ -346,7 +370,7 @@ public abstract class GuiSlot {
 						int j2 = (this.width - this.getListWidth()) / 2;
 						int k2 = (this.width + this.getListWidth()) / 2;
 						int l2 = this.mouseY - this.top - this.headerPadding + (int) this.amountScrolled - 4;
-						int i1 = l2 / this.slotHeight;
+						int i1 = this.rowAt(l2);
 
 						if (i1 < this.getSize() && this.mouseX >= j2 && this.mouseX <= k2 && i1 >= 0 && l2 >= 0) {
 							boolean flag = i1 == this.selectedElement
@@ -429,7 +453,7 @@ public abstract class GuiSlot {
 		WorldRenderer bufferbuilder = tessellator.getBuffer();
 
 		for (int j = 0; j < i; ++j) {
-			int k = p_192638_2_ + j * this.slotHeight + this.headerPadding;
+			int k = p_192638_2_ + j * this.slotHeight + this.headerPadding + this.rowShift(j);
 			int l = this.slotHeight - 4;
 
 			if (k > this.bottom || k + l < this.top) {
