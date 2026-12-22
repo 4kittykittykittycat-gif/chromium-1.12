@@ -363,7 +363,15 @@ async function initPlatformInput(inputImports) {
 		});
 	}));
 
+	/** @type {!Map<string, Object>} the "key up" of every key that is down */
+	const heldKeys = new Map();
+
 	window.addEventListener("blur", currentEventListeners.blur = function(/** Event */ evt) {
+		// the browser doesn't tell the page about keys that are let go while another window has the focus
+		heldKeys.forEach(function(/** Object */ key) {
+			pushEvent(EVENT_TYPE_INPUT, EVENT_INPUT_KEYBOARD, key);
+		});
+		heldKeys.clear();
 		pushEvent(EVENT_TYPE_INPUT, EVENT_INPUT_BLUR, null);
 	});
 
@@ -404,6 +412,7 @@ async function initPlatformInput(inputImports) {
 			toggleFullscreenImpl();
 			return;
 		}
+		heldKeys.set(evt.code || evt.key || "", createKeyEvent(EVENT_KEY_UP, evt));
 		pushEvent(EVENT_TYPE_INPUT, EVENT_INPUT_KEYBOARD, createKeyEvent(evt.repeat ? EVENT_KEY_REPEAT : EVENT_KEY_DOWN, evt));
 		if(evt.timeStamp && evt.key !== "Unidentified") lastTouchKeyboardEvtA = evt.timeStamp;
 	}));
@@ -413,6 +422,7 @@ async function initPlatformInput(inputImports) {
 			evt.preventDefault();
 			evt.stopPropagation();
 		}
+		heldKeys.delete(evt.code || evt.key || "");
 		pushEvent(EVENT_TYPE_INPUT, EVENT_INPUT_KEYBOARD, createKeyEvent(EVENT_KEY_UP, evt));
 	}));
 

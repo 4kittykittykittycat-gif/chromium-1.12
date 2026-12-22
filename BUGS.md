@@ -349,10 +349,18 @@ Real cause: a fault inside Chrome's own memory clean-up (segfault in chrome, not
 Fix, and commit: nothing of ours to change so far; watched in the ten-starts test and the long test.
 Tested again in build:
 
-B-044 | open | freeze
+B-044 | fixed | freeze
 What happens: when the built-in server crashes in the second world (or later) since the page was opened, you stay in a dead world without any message.
 How to make it happen: open a world, leave it, open it again, then make the server fail.
 Found in build: 31 (1.8.8 has the same code)
 Real cause: the connection object is used for every world, and its "already disconnected" mark was never taken off.
 Fix, and commit: the mark is taken off when a world is opened.
+Tested again in build: 33
+
+B-045 | open | keyboard
+What happens: when only the window's focus is lost and the mouse stays locked, a held key stays down and the player keeps walking.
+How to make it happen: hold W, send the page a blur event. A normal tab switch also drops the mouse lock and was fine.
+Found in build: 33
+Real cause: the browser sends no "key up" to a page without focus, and only the list of key states was cleared, not the movement keys.
+Fix, and commit: every held key is let go when the focus is lost.
 Tested again in build:

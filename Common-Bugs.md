@@ -64,7 +64,7 @@ What browsers do, and it can't be changed:
 - [ ] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world. **about 8 minutes hidden: no freeze, 20 ticks a second (25); the full 10 minutes still to run**
 - [x] No memory leak from changing dimension, rejoining worlds, or reloading resource packs. **passed (28 to 31: rejoin 5 times, 16 dimension changes, 8 resource reloads, B-038)**
 - [ ] Out of memory: a clear message, not a frozen picture.
-- [ ] The singleplayer server crashes: error screen, back to the menu, and you can open a world again.
+- [x] The singleplayer server crashes: error screen, back to the menu, and you can open a world again. **passed (33, B-044)**
 - [x] Importing a resource pack, also a broken one: no crash. **passed (30, B-040, B-041)**
 - [ ] No freeze when loading a world, changing dimension, or resizing the window.
 - [ ] Browser too old: says which one is needed. No blank page.
