@@ -512,25 +512,45 @@ async function initPlatformInput(inputImports) {
 			if(vsyncTimeout !== -1) {
 				throw new Error("Main thread is already waiting for VSync!");
 			}
-			const hasCompleted = [ false ];
-			window.requestAnimationFrame(function() {
-				if(!hasCompleted[0]) {
-					hasCompleted[0] = true;
-					if(vsyncTimeout !== -1) {
-						window.clearTimeout(vsyncTimeout);
-						vsyncTimeout = -1;
-					}
-					resolve();
-				}
-			});
-			vsyncTimeout = window.setTimeout(function() {
-				if(!hasCompleted[0]) {
-					hasCompleted[0] = true;
+			let hasCompleted = false;
+			const done = function() {
+				if(!hasCompleted) {
+					hasCompleted = true;
+					document.removeEventListener("visibilitychange", done);
+					window.clearTimeout(vsyncTimeout);
 					vsyncTimeout = -1;
 					resolve();
 				}
-			}, 20);
+			};
+			// Wait for the browser, also when it is slow. This used to go on after 20 ms: below 50 FPS the game then drew
+			// ahead of the browser, which keeps every frame it could not show yet, until the memory was full.
+			// A hidden tab gets no frames at all, so hiding it ends the wait.
+			vsyncTimeout = window.setTimeout(done, 1000);
+			document.addEventListener("visibilitychange", done);
+			window.requestAnimationFrame(done);
 		});
+	}
+
+	var framesAhead = 0;
+	var framesAheadCallback = false;
+
+	/**
+	 * Without VSync nothing makes the game wait: never be more than 10 frames ahead of the browser.
+	 * @return {boolean}
+	 */
+	function browserIsBehind() {
+		if(!framesAheadCallback) {
+			framesAheadCallback = true;
+			window.requestAnimationFrame(function() {
+				framesAheadCallback = false;
+				framesAhead = 0;
+			});
+		}
+		if(++framesAhead > 10) {
+			framesAhead = 0;
+			return true;
+		}
+		return false;
 	}
 
 	try {
@@ -702,6 +722,10 @@ async function initPlatformInput(inputImports) {
 				manualSyncTimer = 0;
 				return asyncRequestAnimationFrame();
 			}else {
+				if(browserIsBehind()) {
+					manualSyncTimer = 0;
+					return asyncRequestAnimationFrame();
+				}
 				if(finish) {
 					webglContext.finish();
 				}

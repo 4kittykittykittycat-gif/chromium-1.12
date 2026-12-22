@@ -420,3 +420,11 @@ Found in build: 42
 Real cause: the block textures' smaller levels are drawn with framebuffers, WebGL 1 can't do that for a texture that isn't complete yet.
 Fix, and commit: without WebGL 2 the smaller levels stay off.
 Tested again in build: 43
+
+B-053 | open | crash
+What happens: on a computer that makes less than 50 FPS the tab's memory grows all the time (1.2 GB to 4.7 GB in half an hour) until the tab crashes; the page answers slower and slower.
+How to make it happen: long test, first run on build 43: 15 minutes of travelling, then render distance 8 with Fancy graphics.
+Found in build: 43 (1.8.8 and 1.14.4 have the same lines)
+Real cause: the game waited only 20 ms for the browser's next frame and then drew without it. The browser keeps every frame it couldn't show yet; 1560 full pictures were found in memory.
+Fix, and commit: with VSync the game waits for the browser (up to a second, hiding the tab ends the wait); without VSync it is never more than 10 frames ahead.
+Tested again in build:
