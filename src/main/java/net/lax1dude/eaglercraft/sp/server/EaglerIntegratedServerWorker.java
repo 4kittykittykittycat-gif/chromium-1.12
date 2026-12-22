@@ -408,9 +408,9 @@ public class EaglerIntegratedServerWorker {
 			currentProcess = null;
 			logger.info("Starting EaglercraftX integrated server worker...");
 			
-//			if(ServerPlatformSingleplayer.getWorldsDatabase().isRamdisk()) {
-//				sendIPCPacket(new IPCPacket1CIssueDetected(IPCPacket1CIssueDetected.ISSUE_RAMDISK_MODE));
-//			}
+			if(ServerPlatformSingleplayer.getWorldsDatabase().isRamdisk()) {
+				sendIPCPacket(new IPCPacket1CIssueDetected(IPCPacket1CIssueDetected.ISSUE_RAMDISK_MODE));
+			}
 
 			// signal thread startup successful
 			sendIPCPacket(new IPCPacketFFProcessKeepAlive(0xFF));

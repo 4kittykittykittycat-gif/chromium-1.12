@@ -197,13 +197,13 @@ Real cause: loading and saving were commented out in u2, together with the part 
 Fix, and commit: PlayerAdvancements reads and writes the original's file layout and starts the listeners.
 Tested again in build: 15 and 16 (earned, kept after the game was killed)
 
-B-025 | open | worlds
+B-025 | fixed | worlds
 What happens: with a full disk a failed save counts as saved.
 How to make it happen: fill the browser's storage.
 Found in build: 11 (from the source)
 Real cause: the page script answered before the browser had really stored the file.
 Fix, and commit: it waits for the browser's "complete".
-Tested again in build:
+Tested again in build: 21
 
 B-026 | fixed | input
 What happens: the recipe book marks every recipe as impossible, and clicking one never fills the grid (u3 list: "Fixed recipe book").
@@ -261,18 +261,26 @@ Real cause: the messages are meant for Eaglercraft servers.
 Fix, and commit: one clear message; a kick text from the server (such as "Outdated client") is shown as it is.
 Tested again in build: 19
 
-B-033 | open | worlds
+B-033 | fixed | worlds
 What happens: with a full disk the singleplayer server crashes; the save routine could also delete both copies of level.dat.
 How to make it happen: limit the browser's storage to 20 kB more than it uses, fly to new land.
 Found in build: 19
 Real cause: a failed write ended the server; the original's delete-and-rename isn't safe when writing fails.
 Fix, and commit: level.dat and player files are replaced in one step, unsaved chunks are tried again, and a red chat line says that the world can't be saved.
-Tested again in build:
+Tested again in build: 21 and 22 (no crash, chat line, a screen after Save and Quit, the last good save opens)
 
-B-034 | open | worlds
+B-034 | fixed | worlds
 What happens: a world whose level.dat is damaged disappears from the list without a word.
 How to make it happen: overwrite level.dat and level.dat_old with junk.
 Found in build: 19
 Real cause: the list skipped it.
 Fix, and commit: the list names damaged worlds; their files are kept.
+Tested again in build: 21
+
+B-035 | open | worlds
+What happens: in a browser that blocks storage worlds are only kept in memory, and nobody says so.
+How to make it happen: block all site data for the page, open Singleplayer.
+Found in build: 22
+Real cause: the check was commented out in u2.
+Fix, and commit: switched on again; a screen warns before the world list.
 Tested again in build:
