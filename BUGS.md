@@ -9,7 +9,7 @@ How to make it happen: use a pack with assets/minecraft/optifine/cit.
 Found in build: from the source, when the OptiFine code was taken out.
 Real cause: his source used OptiFine's own classes for it. We don't use OptiFine code.
 Fix, and commit: none planned; would need our own implementation. 1.14.4 doesn't have it either.
-Tested again in build:
+Tested again in build: -
 ```
 ```
 B-002 | fixed | small
@@ -347,7 +347,7 @@ How to make it happen: not found yet; it was right after the browser had been ki
 Found in build: 31, Chrome for Testing 159
 Real cause: a fault inside Chrome's own memory clean-up (segfault in chrome, not an error from the game).
 Fix, and commit: nothing of ours to change so far; watched in the ten-starts test and the long test.
-Tested again in build:
+Tested again in build: -
 
 B-044 | fixed | freeze
 What happens: when the built-in server crashes in the second world (or later) since the page was opened, you stay in a dead world without any message.
@@ -437,10 +437,26 @@ Real cause: unloaded chunks were never taken off a second list, and the autosave
 Fix, and commit: there is only one list now; the autosave and the unloading store a few chunks per tick; a chunk that can't be stored stays loaded.
 Tested again in build: 45
 
-B-055 | open | lost items
+B-055 | fixed | lost items
 What happens: a whole row of chunks is missing, from the ground to the horizon. Whoever walks into it sinks through the world.
 How to make it happen: render distance 6, stand at x 14, walk to x 17, set render distance 8, go to x -120. The row at x -128 to -113 is not there.
 Found in build: 53 (vanilla 1.12.2 has the same lines). In the long test on build 51 the player also "fell out of the world" once, right after render distance 4 to 8. That exact fall never came back in two hours of trying, so it may be this bug, but that is not proven.
 Real cause: a new render distance counted the chunks from where the player stands, walking counts from where he was last noted (up to 8 blocks away). When a chunk border is between the two, one row is never loaded.
 Fix, and commit: both count from the noted place. Twice a second the server also looks whether the chunks around every player are there, loads them if not and writes it to the log (ChunkWatch).
-Tested again in build:
+Tested again in build: 54 (the same steps, the row is there)
+
+B-056 | open | crash
+What happens: with the game paused (or in any menu over the world) on a computer with a slow graphics card, memory grows until the page stops answering and the tab crashes: 2700 frames and 4.2 GB after a few minutes.
+How to make it happen: software graphics, render distance 8, Fancy, open a world, press Escape, wait.
+Found in build: 54 (it was there before too)
+Real cause: a paused game makes its frames quickly, but the graphics card still has to draw the whole world behind the menu. Nothing made the game wait for the card. B-053 only made it wait for the browser.
+Fix, and commit: the game asks the graphics card how far it is, and never lets more than two frames wait.
+Tested again in build: -
+
+B-057 | open | slow
+What happens: a single player world keeps one processor core 100 % busy, also while the game is paused. Weak laptops get hot, and the game itself gets less of the processor.
+How to make it happen: open any world, press Escape, look at the browser's task manager.
+Found in build: 54 (it was there before too, in Peyton's code as well)
+Real cause: the world server asked all the time whether it is time for the next tick yet.
+Fix, and commit: it sleeps until the next tick is due; a message from the game wakes it up.
+Tested again in build: -

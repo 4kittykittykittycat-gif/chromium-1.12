@@ -116,6 +116,10 @@ public class ServerPlatformSingleplayer {
 	@Import(module = "platformRuntime", name = "immediateContinue")
 	public static native void immediateContinue();
 
+	/** Sleeps, a message from the game ends it early */
+	@Import(module = "serverPlatformSingleplayer", name = "waitForWork")
+	public static native void waitForWork(int millis);
+
 	public static IClientConfigAdapter getClientConfigAdapter() {
 		return WASMGCClientConfigAdapter.instance;
 	}

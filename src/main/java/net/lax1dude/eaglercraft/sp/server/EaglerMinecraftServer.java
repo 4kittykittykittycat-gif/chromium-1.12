@@ -133,6 +133,18 @@ public class EaglerMinecraftServer extends MinecraftServer {
 		}
 	}
 
+	/** How long mainLoop has nothing to do, unless a message comes */
+	public int getMillisUntilNextTick() {
+		if (isGamePaused) {
+			return 50;
+		}
+		if (this.worldServers == null || this.worldServers[0].areAllPlayersAsleep()) {
+			return 0;
+		}
+		long wait = this.currentTime + 51L - getCurrentTimeMillis();
+		return wait <= 0L ? 0 : (int) Math.min(wait, 50L);
+	}
+
 	public void updateTimeLightAndEntities() {
 		this.skinService.flushCache();
 		super.updateTimeLightAndEntities();
