@@ -309,10 +309,18 @@ Real cause: Chrome never lets go of a wasm call that waits for a promise (the wa
 Fix, and commit: the waiting calls are ended when the page closes, without saving a crash report for it.
 Tested again in build: 27
 
-B-039 | open | small
+B-039 | fixed | small
 What happens: half see-through parts of your own skin are missing in the world, Edit Profile shows them (u3 list: "transparent skins").
 How to make it happen: add a skin with a half see-through hat, open a world, press F5.
 Found in build: 27
 Real cause: the game compared your skin with the wrong player ID in your own world, so it came back from the server, which only keeps on/off; and players were drawn without blending.
 Fix, and commit: ServerSkinCache and ServerCapeCache use the ID from the login; RenderPlayer and TileEntitySkullRenderer blend as vanilla does.
+Tested again in build: 28
+
+B-040 | open | small
+What happens: after one resource pack is added, a second one is ignored until the screen is opened again.
+How to make it happen: Options, Resource Packs, add a pack, add another one.
+Found in build: 28 (1.8.8's screen has the same code)
+Real cause: after an import the screen made its buttons a second time without removing the first ones, so one click opened two file pickers and the chosen file belonged to the wrong one.
+Fix, and commit: the old buttons are removed first.
 Tested again in build:

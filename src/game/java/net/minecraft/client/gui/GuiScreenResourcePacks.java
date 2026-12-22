@@ -225,6 +225,7 @@ public class GuiScreenResourcePacks extends GuiScreen {
 
 		boolean wasChanged = this.changed;
 		this.changed = false;
+		this.buttonList.clear();
 		this.initGui();
 		this.changed = wasChanged;
 	}
