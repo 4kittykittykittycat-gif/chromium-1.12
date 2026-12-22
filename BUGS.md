@@ -468,3 +468,11 @@ Found in build: 55
 Real cause: the first screen opens before the skin arrives and remembers the old choice; Done puts that back. The arrow keys could also change the locked skin.
 Fix, and commit: the screen follows the account while it is open, and a locked skin can't be changed there.
 Tested again in build: 56
+
+B-059 | open | wrong
+What happens: "Close Realm" closes the realm and at once opens a new, public one. Everyone can then see and join the world.
+How to make it happen: open a private realm, click the upper half of "Close Realm" (or double click it).
+Found in build: 58 (every build with Realms; 1.8.8 has the same lines)
+Real cause: after the click the screen shows other buttons, with "Public" where "Close Realm" was, and the click loop goes on with those (vanilla's loop does that too).
+Fix, and commit: one click presses one button, and Private and Public wait 0.75 seconds after closing.
+Tested again in build: -

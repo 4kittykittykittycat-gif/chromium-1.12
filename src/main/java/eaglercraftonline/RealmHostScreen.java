@@ -14,6 +14,9 @@ public class RealmHostScreen extends GuiScreen {
 		this.parent = parent;
 	}
 
+	/** Ticks until Private and Public can be pressed: they are where "Close Realm" was, a double click must not open a new realm */
+	private int justClosed = 0;
+
 	public void initGui() {
 		this.buttonList.clear();
 		this.wasHosting = RealmHost.isHosting();
@@ -26,9 +29,16 @@ public class RealmHostScreen extends GuiScreen {
 			this.buttonList.add(new GuiButton(4, cx - 100, cy - 30, 200, 20, secureLabel()));
 			this.buttonList.add(new GuiButton(5, cx - 100, cy + 14, 98, 20, "Private"));
 			this.buttonList.add(new GuiButton(6, cx + 2, cy + 14, 98, 20, "Public"));
+			this.enableHostButtons();
 		}
 		int doneY = this.height / 4 + 120 + 24 > this.height - 26 ? this.height - 26 : this.height / 4 + 144;
 		this.buttonList.add(new GuiButton(0, cx - 100, doneY, 200, 20, I18n.format("gui.done")));
+	}
+
+	private void enableHostButtons() {
+		for (GuiButton b : this.buttonList) {
+			if (b.id == 5 || b.id == 6) b.enabled = this.justClosed <= 0;
+		}
 	}
 
 	private static String secureLabel() {
@@ -45,6 +55,7 @@ public class RealmHostScreen extends GuiScreen {
 			break;
 		case 2:
 			RealmHost.stop();
+			this.justClosed = 15;
 			this.initGui();
 			break;
 		case 3:
@@ -67,6 +78,7 @@ public class RealmHostScreen extends GuiScreen {
 
 	public void updateScreen() {
 		if (RealmHost.isHosting() != this.wasHosting) this.initGui();
+		if (this.justClosed > 0 && --this.justClosed == 0) this.enableHostButtons();
 	}
 
 	public void drawScreen(int mx, int my, float pt) {
