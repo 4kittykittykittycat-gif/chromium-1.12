@@ -461,10 +461,10 @@ Real cause: the world server asked all the time whether it is time for the next 
 Fix, and commit: it sleeps until the next tick is due; a message from the game wakes it up.
 Tested again in build: 55 (7 % while playing, 0 % paused, 20 ticks a second)
 
-B-058 | open | wrong
+B-058 | fixed | wrong
 What happens: started from the launcher with a Java account, the player gets a random standard skin instead of his own.
 How to make it happen: new browser profile, start the game in the launcher's frame with an account that has a skin, press Done on the first screen.
 Found in build: 55
 Real cause: the first screen opens before the skin arrives and remembers the old choice; Done puts that back. The arrow keys could also change the locked skin.
 Fix, and commit: the screen follows the account while it is open, and a locked skin can't be changed there.
-Tested again in build: -
+Tested again in build: 56
