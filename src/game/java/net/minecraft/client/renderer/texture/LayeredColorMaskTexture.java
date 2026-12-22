@@ -64,10 +64,12 @@ public class LayeredColorMaskTexture extends AbstractTexture {
 
 						bufferedimage.drawLayer(bufferedimage2, 0, 0, bufferedimage2.width, bufferedimage2.height, 0, 0,
 								bufferedimage2.width, bufferedimage2.height);
-						bufferedimage.swapRB();
 					}
 				}
 			}
+
+			// once, after all layers: inside the loop red and blue changed places with every pattern
+			bufferedimage.swapRB();
 		} catch (IOException ioexception) {
 			LOG.error("Couldn't load layered image", (Throwable) ioexception);
 			return;

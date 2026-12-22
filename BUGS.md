@@ -189,13 +189,13 @@ Real cause: the page's folder listing compared only the start of the path, witho
 Fix, and commit: the slash is added in the page script and the in-memory storage. Our 1.8.8 and 1.14.4 have the same code.
 Tested again in build: 15 (all 634 files of "w2" still there after deleting "w")
 
-B-024 | open | small
+B-024 | fixed | small
 What happens: no advancement can be earned, none are kept, and recipes don't unlock from them.
 How to make it happen: get a crafting table, open Advancements.
 Found in build: 11
 Real cause: loading and saving were commented out in u2, together with the part that starts listening.
 Fix, and commit: PlayerAdvancements reads and writes the original's file layout and starts the listeners.
-Tested again in build:
+Tested again in build: 15 and 16 (earned, kept after the game was killed)
 
 B-025 | open | worlds
 What happens: with a full disk a failed save counts as saved.
@@ -205,10 +205,18 @@ Real cause: the page script answered before the browser had really stored the fi
 Fix, and commit: it waits for the browser's "complete".
 Tested again in build:
 
-B-026 | open | input
+B-026 | fixed | input
 What happens: the recipe book marks every recipe as impossible, and clicking one never fills the grid (u3 list: "Fixed recipe book").
 How to make it happen: hold 10 logs, open the inventory and the recipe book.
 Found in build: 15
 Real cause: a loop with "k < k" never ran, so no ingredient was found; a list entry was removed by value instead of by position.
 Fix, and commit: RecipeItemHelper.
+Tested again in build: 16 (planks filled in and crafted)
+
+B-027 | open | visual
+What happens: banners and shields show red as blue and blue as red, depending on how many patterns they have; the pole is blue (u3 list: "Fixed banner colors").
+How to make it happen: a blue banner with one pattern, a white one with a red and a blue stripe.
+Found in build: 16
+Real cause: red and blue were swapped after every pattern instead of once at the end.
+Fix, and commit: LayeredColorMaskTexture.
 Tested again in build:
