@@ -1,12 +1,12 @@
 /* Eaglercraft Online: copy this game's settings saved under the old names (accounts, region, top servers). Old keys are
    left alone, since the launcher on the same site has its own settings under similar names. */
 (function () { try { ["accounts", "account.active", "wisp.url", "topServers"].forEach(function (k) { var o = localStorage.getItem("chromium." + k); if (o != null && localStorage.getItem("eaglercraftonline." + k) == null) localStorage.setItem("eaglercraftonline." + k, o); }); } catch (e) { } })();
-/* Eaglercraft Online 1.14: Regions, Wisp and Top Servers. Uses the same localStorage keys as 26.2
+/* Eaglercraft Online 1.12.2: Regions, Wisp and Top Servers. Uses the same localStorage keys as 26.2
    (eaglercraftonline.wisp.url, eaglercraftonline.topServers, eaglercraftonline.region.*), so both versions share them. */
 (function () {
 	"use strict";
-	if (window.__eaglercraftOnlineNet114) return;
-	window.__eaglercraftOnlineNet114 = true;
+	if (window.__eaglercraftOnlineNet112) return;
+	window.__eaglercraftOnlineNet112 = true;
 	function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 	function put(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 	function norm(u) { return String(u || "").toLowerCase().replace(/\/+$/, ""); }
@@ -24,42 +24,9 @@
 		else { put("eaglercraftonline.wisp.url", DEFAULT_WISP); put("wispcraft_wispurl", DEFAULT_WISP); }
 	})();
 
-	function regionDay() {
-		try { return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).replace(/-/g, ""); }
-		catch (e) { var d = new Date(); return "" + d.getUTCFullYear() + ("0" + (d.getUTCMonth() + 1)).slice(-2) + ("0" + d.getUTCDate()).slice(-2); }
-	}
-	var API = "https://abacus.jasoncameron.dev/";
-	var counts = window.__eaglercraftOnlineRegionCounts = window.__eaglercraftOnlineRegionCounts || { t: 0, v: {} };
-	function refreshCounts() {
-		if (Date.now() - counts.t < 60000) return;
-		counts.t = Date.now();
-		var day = regionDay();
-		REGIONS.forEach(function (r) {
-			try {
-				fetch(API + "get/eaglercraft-online-maz35/wisp-" + r.id + "-d" + day, { credentials: "omit", cache: "no-store" })
-					.then(function (res) { return res.ok ? res.json() : (res.status === 404 ? { value: 0 } : null); })
-					.then(function (d) { if (d && typeof d.value === "number") counts.v[r.id] = d.value; }, function () { });
-			} catch (e) { }
-		});
-	}
-	function countRegion(url) {
-		try {
-			var u = norm(url), r = null;
-			for (var i = 0; i < REGIONS.length; i++) if (norm(REGIONS[i].url) === u) r = REGIONS[i];
-			if (!r) return;
-			var day = regionDay(), k = "eaglercraftonline.region." + r.id + ".day";
-			if (get(k) === day) return;
-			put(k, day);
-			fetch(API + "hit/eaglercraft-online-maz35/wisp-" + r.id + "-d" + day, { credentials: "omit", cache: "no-store" })
-				.then(function (res) { if (!res.ok) localStorage.removeItem(k); counts.t = 0; }, function () { localStorage.removeItem(k); });
-		} catch (e) { }
-	}
-
 	window.__eaglercraftOnlineRegionList = function () {
-		refreshCounts();
 		return REGIONS.map(function (r) {
-			var c = counts.v[r.id];
-			return [r.id, r.name, r.url, typeof c === "number" ? String(c) : "-"].join("\t");
+			return [r.id, r.name, r.url, "-"].join("\t"); // no players-today count: that is an outside service
 		}).join("\n");
 	};
 	window.__eaglercraftOnlineGetWisp = function () {
@@ -71,25 +38,8 @@
 		put("eaglercraftonline.wisp.url", url);
 		put("wispcraft_wispurl", url);
 		try { if (typeof window.__wispcraftReconnect === "function") window.__wispcraftReconnect(url); } catch (e) { }
-		countRegion(url);
 		return "ok";
 	};
-	// count today's player for the region in use as soon as the game opens (once per browser per day),
-	// and again if they switch region
-	try { countRegion(window.__eaglercraftOnlineGetWisp()); } catch (e) { }
-	// also count when a game connection goes through a region
-	try {
-		var WS = window.WebSocket;
-		var origSend = WS && WS.prototype && WS.prototype.send;
-		if (origSend && !WS.prototype.__eaglercraftOnlineCounted) {
-			WS.prototype.__eaglercraftOnlineCounted = true;
-			WS.prototype.send = function (d) {
-				try { if (!this.__eaglercraftOnlineSeen) { this.__eaglercraftOnlineSeen = 1; countRegion(this.url); } } catch (e) { }
-				return origSend.apply(this, arguments);
-			};
-		}
-	} catch (e) { }
-
 	// Top Servers: set in Eaglercraft Online Panel. Banned servers are removed by the site; the last copy is kept for offline.
 	var KEY = "eaglercraftonline.topServers";
 	try { var c = JSON.parse(get(KEY) || "null"); if (c && typeof c.length === "number") window.__eaglercraftOnlineTopServers = c; } catch (e) { }

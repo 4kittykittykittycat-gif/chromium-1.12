@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adds the Eaglercraft Online page scripts to a built 1.8.8 HTML: eaglercraft-online-net.js (Realms, regions,
+"""Adds the Eaglercraft Online page scripts to a built 1.12.2 HTML: eaglercraft-online-net.js (Realms, regions,
 accounts) and wispcraft.js (java:// servers through Wisp: Realms joins, Java servers)."""
 import os, re, sys
 
