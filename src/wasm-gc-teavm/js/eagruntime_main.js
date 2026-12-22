@@ -701,7 +701,10 @@ function displayCrashReport(crashReport, enablePrint) {
 	if(pageClosed) return;
 	eagError("Game crashed!");
 	
-	var strBefore = "The game crashed\n" + gameBuild() + "\n\n"
+	const noMemory = /out of memory|OutOfMemory|allocation failed|DirectMalloc returned null/i.test(crashReport)
+			? "The browser ran out of memory. Close other tabs and programs or choose a lower render distance, then reload the game.\n" : "";
+	
+	var strBefore = "The game crashed\n" + noMemory + gameBuild() + "\n\n"
 			+ crashReport
 			+ "\n\n";
 	

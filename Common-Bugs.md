@@ -61,7 +61,7 @@ What browsers do, and it can't be changed:
 - [ ] Starts the second, third and tenth time, with settings saved before.
 - [x] Damaged settings file: goes back to defaults, doesn't crash. **passed (7)**
 - [x] The graphics context gets lost (force it with `WEBGL_lose_context`): recovers or shows a clear message, and the world is saved. **passed (5)**
-- [ ] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world. **about 8 minutes hidden: no freeze, 20 ticks a second (25); the full 10 minutes still to run**
+- [x] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world. **passed (36: 10.7 minutes hidden with a guest in a realm, 20.00 ticks a second)**
 - [x] No memory leak from changing dimension, rejoining worlds, or reloading resource packs. **passed (28 to 31: rejoin 5 times, 16 dimension changes, 8 resource reloads, B-038)**
 - [ ] Out of memory: a clear message, not a frozen picture.
 - [x] The singleplayer server crashes: error screen, back to the menu, and you can open a world again. **passed (33, B-044)**
@@ -86,7 +86,7 @@ What browsers do, and it can't be changed:
 - [x] Sound starts after the first click, with no error before it. **passed (25, 27)**
 - [x] No crackling, no doubled sounds, no sound stuck after leaving a world. **passed (27, crackling: maz_35 listens)**
 - [x] Volume sliders work, including master, and stay after a restart. **passed (25)**
-- [ ] Quiet when the tab is in the background, and normal after.
+- [x] Quiet when the tab is in the background, and normal after. **passed (36, B-046)**
 
 ## 7. Game rules and commands
 
@@ -94,7 +94,7 @@ What browsers do, and it can't be changed:
 - [x] Fishing, brewing, anvils and enchanting, elytra, totems, the off hand and the attack cooldown. **passed (27, 31; elytra flight: 25)**
 - [x] Recipe book, advancements, villager trading, books, command blocks, lingering potions, fireballs, boats, TNT, shields. **passed (6, 15, 16, 18, 27)**
 - [x] Water flows the right way. Crops grow. Mobs spawn, move and despawn. **passed (16, 27)**
-- [ ] The game speed stays right (20 ticks a second) and doesn't drift.
+- [x] The game speed stays right (20 ticks a second) and doesn't drift. **passed (25, 36: 12845 ticks in 642 s)**
 
 ## 8. Online
 
