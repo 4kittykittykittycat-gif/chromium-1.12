@@ -325,10 +325,18 @@ Real cause: after an import the screen made its buttons a second time without re
 Fix, and commit: the old buttons are removed first.
 Tested again in build: 29
 
-B-041 | open | small
+B-041 | fixed | small
 What happens: a broken resource pack (bad pack.mcmeta, or not a zip) is added without any message, never shows in the list, stays stored and fails again at every start.
 How to make it happen: Options, Resource Packs, choose a text file named .zip.
 Found in build: 29 (1.8.8 has the same code)
 Real cause: the import never checked if the pack can be read.
 Fix, and commit: it is checked right after the import, removed again if it can't be read, and the "import failed" screen shows.
+Tested again in build: 30
+
+B-042 | open | mouse
+What happens: now and then the pause menu opens by itself after a dimension change.
+How to make it happen: in creative, /setblock ~ ~1 ~ end_portal, again and again; about one in four trips.
+Found in build: 30
+Real cause: the browser's "mouse released" for the loading screen came after the game had asked for the mouse again; the game took it for Escape.
+Fix, and commit: a release doesn't count while a new lock is asked for.
 Tested again in build:

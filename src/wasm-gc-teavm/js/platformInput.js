@@ -436,8 +436,9 @@ async function initPlatformInput(inputImports) {
 
 	if(pointerLockSupported) {
 		document.addEventListener("pointerlockchange", /** @type {function(Event)} */ (currentEventListeners.pointerlock = function(evt) {
-			pointerLockWaiting = false;
 			const grab = (document.pointerLockElement === canvasElement);
+			// "released" can be the answer to an older release while a new lock is already asked for: keep waiting then
+			if(grab) pointerLockWaiting = false;
 			if(grab && !wantGrab) {
 				// the lock arrived after a menu opened (common in fullscreen): give the cursor back right away
 				try { document.exitPointerLock(); }catch(ex) {}
@@ -449,6 +450,7 @@ async function initPlatformInput(inputImports) {
 				hideClickToContinue();
 			}
 			window.setTimeout(function() {
+				if(pointerLockWaiting) return;
 				const grab2 = (document.pointerLockElement === canvasElement);
 				pointerLockFlag = grab2 && wantGrab;
 			}, 60);
