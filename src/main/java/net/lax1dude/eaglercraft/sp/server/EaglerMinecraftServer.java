@@ -137,6 +137,7 @@ public class EaglerMinecraftServer extends MinecraftServer {
 		this.skinService.flushCache();
 		super.updateTimeLightAndEntities();
 		eaglercraftonline.SaveWarning.tick(this);
+		eaglercraftonline.ChunkWatch.tick(this);
 	}
 
 	protected void sendTPSToClient(long millis) {

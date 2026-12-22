@@ -85,6 +85,12 @@ public class ChunkProviderServer implements IChunkProvider {
 		}
 	}
 
+	/** Only looks: unlike getLoadedChunk a chunk waiting to be unloaded still gets unloaded */
+	@Nullable
+	public Chunk peekChunk(int x, int z) {
+		return this.id2ChunkMap.get(ChunkPos.asLong(x, z));
+	}
+
 	@Nullable
 	public Chunk getLoadedChunk(int x, int z) {
 		long i = ChunkPos.asLong(x, z);
