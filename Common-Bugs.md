@@ -58,16 +58,16 @@ What browsers do, and it can't be changed:
 
 ## 4. Crashes and freezes
 
-- [ ] Starts the second, third and tenth time, with settings saved before.
+- [x] Starts the second, third and tenth time, with settings saved before. **passed (38: ten starts in a row)**
 - [x] Damaged settings file: goes back to defaults, doesn't crash. **passed (7)**
 - [x] The graphics context gets lost (force it with `WEBGL_lose_context`): recovers or shows a clear message, and the world is saved. **passed (5)**
 - [x] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world. **passed (36: 10.7 minutes hidden with a guest in a realm, 20.00 ticks a second)**
 - [x] No memory leak from changing dimension, rejoining worlds, or reloading resource packs. **passed (28 to 31: rejoin 5 times, 16 dimension changes, 8 resource reloads, B-038)**
-- [ ] Out of memory: a clear message, not a frozen picture.
+- [x] Out of memory: a clear message, not a frozen picture. **passed (37, simulated)**
 - [x] The singleplayer server crashes: error screen, back to the menu, and you can open a world again. **passed (33, B-044)**
 - [x] Importing a resource pack, also a broken one: no crash. **passed (30, B-040, B-041)**
 - [ ] No freeze when loading a world, changing dimension, or resizing the window.
-- [ ] Browser too old: says which one is needed. No blank page.
+- [x] Browser too old: says which one is needed. No blank page. **passed (38, B-047)**
 
 ## 5. Things that look wrong
 
@@ -101,12 +101,12 @@ What browsers do, and it can't be changed:
 - [x] Wrong address, server offline, wrong version, kick and lost connection each show a clear message and lead back to the menu. **passed (19, B-031, B-032)**
 - [x] The server sees the right version (340). **passed (19)**
 - [x] Leave and join 10 times: no leftover players, titles, boss bars or chat from the last server. **passed (19)**
-- [ ] Servers with a resource pack: accept, decline and a failed download. **accept passed (18); decline and failed download: not tested**
+- [x] Servers with a resource pack: accept, decline and a failed download. **passed (18, 38)**
 - [x] Closing a realm doesn't throw the host out of the world. **passed (4)**
 - [x] In Secure Mode, position corrections stay at a few a second, never one per packet. **passed (27, at most 5 a second)**
 
 ## 9. Speed
 
-- [ ] Write down FPS and memory for 1.12.2 next to our 1.14.4, same machine and same settings. The workspace has no real graphics card, so only compare, and ask maz_35 for real numbers.
+- [x] Write down FPS and memory for 1.12.2 next to our 1.14.4, same machine and same settings. The workspace has no real graphics card, so only compare, and ask maz_35 for real numbers. **passed (38, no graphics card, 854x480, 4 chunks, own defaults, seed 12345: 1.12.2 26.7 FPS standing, 26.4 walking, 1.1 GB; 1.14.4 U18 15.8 and 17.0, 1.9 GB. Real numbers: maz_35)**
 - [x] Defaults suit a weak school laptop: low render distance, no fancy extras. **passed (34: 4 chunks, Fast graphics, smooth lighting off)**
-- [ ] No regular stutter every few seconds.
+- [x] No regular stutter every few seconds. **passed (38: 45 s walking, longest frame 103 ms)**

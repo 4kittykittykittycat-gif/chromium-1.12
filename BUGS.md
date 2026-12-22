@@ -373,10 +373,10 @@ Real cause: nothing turned the sound down when the tab is hidden.
 Fix, and commit: all sound goes through one volume that is zero while the tab is hidden.
 Tested again in build: 36
 
-B-047 | open | small
+B-047 | fixed | small
 What happens: a browser that is too old gets a text about flags and origin trials that no longer fits, or (without WebAssembly) hangs on the logo for ever.
 How to make it happen: delete WebAssembly.Suspending, or window.WebAssembly, before the page starts.
 Found in build: 37
 Real cause: the old text, and no check before the loader starts.
 Fix, and commit: a check that also runs in very old browsers, and one text that says which browser versions work.
-Tested again in build:
+Tested again in build: 38
