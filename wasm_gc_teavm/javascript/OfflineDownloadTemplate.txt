@@ -75,6 +75,14 @@ ${classes_js}
 	};
 
 	window.addEventListener("load", function() {
+		if(typeof WebAssembly === "undefined" || typeof WebAssembly.Suspending === "undefined" || typeof window.main !== "function") {
+			// plain old JavaScript on purpose: this has to work in the browsers that are too old for the game
+			document.getElementById("launch_countdown_screen").innerHTML = "<div style=\"margin:auto;padding:20px;text-align:center;max-width:640px;\">"
+				+ "<h1>Your browser is too old for this version</h1>"
+				+ "<h3>Eaglercraft Online 1.12.2 needs Chrome or Edge 137, Firefox 153, Safari 27, or newer.</h3>"
+				+ "<p>Update your browser and open the game again. Your worlds and settings stay where they are.</p></div>";
+			return;
+		}
 		launchCountdownNumberElement = document.getElementById("launchCountdownNumber");
 		launchCountdownProgressElement = document.getElementById("launchCountdownProgress");
 		launchInterval = setInterval(launchTick, 50);
