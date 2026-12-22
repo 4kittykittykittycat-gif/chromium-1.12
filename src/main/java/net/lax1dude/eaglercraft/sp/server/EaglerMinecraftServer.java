@@ -229,7 +229,7 @@ public class EaglerMinecraftServer extends MinecraftServer {
 	public void setPaused(boolean p) {
 		isGamePaused = p;
 		if (!p) {
-			currentTime = System.currentTimeMillis();
+			currentTime = getCurrentTimeMillis();
 		}
 	}
 
