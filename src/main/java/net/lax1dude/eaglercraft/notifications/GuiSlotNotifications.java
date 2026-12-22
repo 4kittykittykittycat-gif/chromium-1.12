@@ -81,7 +81,7 @@ public class GuiSlotNotifications extends GuiSlot {
 				int localY = yy - slot.currentScreenY;
 				if(localX >= w - 22 && localX < w - 5 && localY >= 5 && localY < 21) {
 					slot.badge.removeNotif();
-					mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+					mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 					return;
 				}
 				ITextComponent cmp = slot.badge.bodyComponent;
@@ -90,7 +90,7 @@ public class GuiSlotNotifications extends GuiSlot {
 						if (cmp.getStyle().getClickEvent() != null
 								&& cmp.getStyle().getClickEvent().getAction().shouldAllowInChat()) {
 							if(parent.handleComponentClick(cmp)) {
-								mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+								mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 								return;
 							}
 						}
@@ -107,7 +107,7 @@ public class GuiSlotNotifications extends GuiSlot {
 										int offsetPosY = slot.currentScreenY + evt.posY;
 										if(xx >= offsetPosX && yy >= offsetPosY && xx < offsetPosX + evt.width && yy < offsetPosY + evt.height) {
 											if(parent.handleComponentClick(evt.chatComponent)) {
-												mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+												mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 												return;
 											}
 										}

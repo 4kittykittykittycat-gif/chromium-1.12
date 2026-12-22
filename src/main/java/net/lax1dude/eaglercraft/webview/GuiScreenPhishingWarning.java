@@ -97,7 +97,7 @@ public class GuiScreenPhishingWarning extends GuiScreen {
 	protected void mouseClicked(int mx, int my, int btn) throws IOException {
 		if(btn == 0 && mouseOverCheck) {
 			hasCheckedBox = !hasCheckedBox;
-			mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+			mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 			return;
 		}
 		super.mouseClicked(mx, my, btn);

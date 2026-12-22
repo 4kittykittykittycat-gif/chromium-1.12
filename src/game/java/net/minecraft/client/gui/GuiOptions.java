@@ -249,7 +249,7 @@ public class GuiOptions extends GuiScreen {
 				mc.displayGuiScreen(ServerCookieDataStore.numRevokable() == 0
 						? new GuiScreenGenericErrorMessage("errorNoSessions.title", "errorNoSessions.desc", this)
 						: new GuiScreenRevokeSessionToken(this));
-				mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+				mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 			}
 		}
 	}

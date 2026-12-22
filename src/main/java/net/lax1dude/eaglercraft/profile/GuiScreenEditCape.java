@@ -304,7 +304,7 @@ public class GuiScreenEditCape extends GuiScreen {
 				if(mx > 1 && my > 1 && mx < (w * 3 / 4) + 7 && my < 12) {
 					safeProfile();
 					mc.displayGuiScreen(new GuiScreenImportExportProfile(parent));
-					mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+					mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 					return;
 				}
 			}

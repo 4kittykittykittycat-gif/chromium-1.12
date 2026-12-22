@@ -111,13 +111,13 @@ public class ServerNotificationRenderer {
 								int xposY = baseOffset + 5;
 								if(posX >= xposX && posY >= xposY && posX < xposX + 16 && posY < xposY + 16) {
 									badge.hideNotif();
-									mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+									mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 									return true;
 								}
 							}
 							if(tex.rootClickEvent != null) {
 								if(currentScreen.handleComponentClick(tex.rootClickEvent)) {
-									mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+									mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 									return true;
 								}
 							}
@@ -130,7 +130,7 @@ public class ServerNotificationRenderer {
 										int offsetPosY = baseOffset + evt.posY;
 										if(posX >= offsetPosX && posY >= offsetPosY && posX < offsetPosX + evt.width && posY < offsetPosY + evt.height) {
 											if(currentScreen.handleComponentClick(evt.chatComponent)) {
-												mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
+												mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("ui.button.click"), 1.0F));
 												return true;
 											}
 										}

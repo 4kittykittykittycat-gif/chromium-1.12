@@ -142,6 +142,8 @@ public class ProfileImporter implements Closeable {
 
 	@Override
 	public void close() throws IOException {
-		epkDecompiler.close();
+		if(epkDecompiler != null) {
+			epkDecompiler.close();
+		}
 	}
 }

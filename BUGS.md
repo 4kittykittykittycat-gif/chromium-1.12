@@ -124,3 +124,19 @@ Found in build: 7
 Real cause: u2 lists 75 languages but only has the English file, and the codes were written as in 1.8 (es_ES, 1.12 uses es_es).
 Fix, and commit: the translations from our 1.8.8, only the lines that are the same in 1.12.2. New 1.12 things stay English.
 Tested again in build:
+
+B-016 | open | crash
+What happens: importing a damaged profile backup crashes the game. Our 1.8.8 has the same code.
+How to make it happen: Edit Profile, Import/Export, Import, choose a .epk that was cut off.
+Found in build: 7
+Real cause: the importer closes a reader that was never made.
+Fix, and commit: ProfileImporter checks for it, so the "import failed" screen shows.
+Tested again in build:
+
+B-017 | open | small
+What happens: links on Edit Profile, notifications and Options make no click sound, the log says "Unable to play unknown soundEvent".
+How to make it happen: Edit Profile, Import/Export.
+Found in build: 7
+Real cause: they used the 1.8 name gui.button.press, 1.12 has ui.button.click.
+Fix, and commit: the new name everywhere.
+Tested again in build:
