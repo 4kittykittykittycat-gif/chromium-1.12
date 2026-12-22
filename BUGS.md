@@ -164,3 +164,11 @@ Found in build: 8
 Real cause: nothing checked for it.
 Fix, and commit: the page holds a browser lock for the open world (also for deleting one). The second tab says "World already open".
 Tested again in build:
+
+B-021 | open | worlds
+What happens: importing a world fails with "Accessed Items before Bootstrap!" when no world was opened before it (also in the u3 list: "crash with importing worlds").
+How to make it happen: start the game, Singleplayer, export or import right away.
+Found in build: 10
+Real cause: the server worker loads the game's items only when a world starts.
+Fix, and commit: the worker loads them before it converts anything.
+Tested again in build:

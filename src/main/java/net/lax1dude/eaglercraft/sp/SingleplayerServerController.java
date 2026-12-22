@@ -495,12 +495,14 @@ public class SingleplayerServerController {
 			name = name + (new String(new char[] { (char) 253, (char) 233, (char) 233 }))
 					+ net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
 		}
+		sendIPCPacket(new IPCPacketMapAssets(PlatformAssets.serverAssets));
 		sendIPCPacket(new IPCPacket05RequestData(name, (byte) format));
 	}
 
 	public static void importWorld(String name, byte[] data, int format, byte gameRules) {
 		ensureReady();
 		statusState = IntegratedServerState.WORLD_IMPORTING;
+		sendIPCPacket(new IPCPacketMapAssets(PlatformAssets.serverAssets));
 		sendIPCPacket(new IPCPacket07ImportWorld(name, data, (byte)format, gameRules));
 	}
 }

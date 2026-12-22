@@ -1,5 +1,6 @@
 package net.lax1dude.eaglercraft.sp.server;
 
+import net.minecraft.init.Bootstrap;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -123,6 +124,13 @@ public class EaglerIntegratedServerWorker {
 		openChannels.put(channel, networkmanager);
 	}
 
+	/** Import and export can be the first thing this worker does, before any world was started */
+	private static void prepareConverters() {
+		Bootstrap.register();
+		Bootstrap.register2();
+		anvilConverter = new EaglerSaveFormat(new VFile2(FileUtils.dataDir, "worlds"), DataFixesManager.createFixer());
+	}
+
 	private static void handleIPCPacket(IPCPacketBase ipc) {
 		int id = ipc.id();
 		try {
@@ -186,7 +194,7 @@ public class EaglerIntegratedServerWorker {
 			}
 			case IPCPacket05RequestData.ID: {
 				tryStopServer();
-				anvilConverter = new EaglerSaveFormat(new VFile2(FileUtils.dataDir, "worlds"), DataFixesManager.createFixer());
+				prepareConverters();
 				IPCPacket05RequestData pkt = (IPCPacket05RequestData)ipc;
 				try {
 					if(pkt.request == IPCPacket05RequestData.REQUEST_LEVEL_EAG) {
@@ -208,7 +216,7 @@ public class EaglerIntegratedServerWorker {
 			}
 			case IPCPacket07ImportWorld.ID: {
 				tryStopServer();
-				anvilConverter = new EaglerSaveFormat(new VFile2(FileUtils.dataDir, "worlds"), DataFixesManager.createFixer());
+				prepareConverters();
 				IPCPacket07ImportWorld pkt = (IPCPacket07ImportWorld)ipc;
 				try {
 					if(pkt.worldFormat == IPCPacket07ImportWorld.WORLD_FORMAT_EAG) {
