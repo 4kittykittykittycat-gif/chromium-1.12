@@ -79,6 +79,13 @@ public class ResourcePackRepository {
 		}
 	}
 
+	/**
+	 * Throws when the pack can't be read, the same way it would fail when the packs are listed.
+	 */
+	public void checkResourcePack(EaglerFolderResourcePack pack) throws IOException {
+		new ResourcePackRepository.Entry(pack).updateResourcePack();
+	}
+
 	public void updateRepositoryEntriesAll() {
 		List<ResourcePackRepository.Entry> list = Lists.<ResourcePackRepository.Entry>newArrayList();
 

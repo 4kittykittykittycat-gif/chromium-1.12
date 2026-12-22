@@ -189,8 +189,16 @@ public class GuiScreenResourcePacks extends GuiScreen {
 		}
 		mc.loadingScreen.eaglerShow(I18n.format("resourcePack.load.loading"), packFile.fileName);
 		try {
-			EaglerFolderResourcePack.importResourcePack(packFile.fileName, EaglerFolderResourcePack.RESOURCE_PACKS,
-					packFile.fileData);
+			EaglerFolderResourcePack pack = EaglerFolderResourcePack.importResourcePack(packFile.fileName,
+					EaglerFolderResourcePack.RESOURCE_PACKS, packFile.fileData);
+			if (pack != null) {
+				try {
+					this.mc.getResourcePackRepository().checkResourcePack(pack);
+				} catch (IOException | RuntimeException e) {
+					EaglerFolderResourcePack.deleteResourcePack(pack);
+					throw e;
+				}
+			}
 		} catch (IOException | RuntimeException e) {
 			logger.error("Could not load resource pack: {}", packFile.fileName);
 			logger.error(e);

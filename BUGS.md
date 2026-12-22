@@ -317,10 +317,18 @@ Real cause: the game compared your skin with the wrong player ID in your own wor
 Fix, and commit: ServerSkinCache and ServerCapeCache use the ID from the login; RenderPlayer and TileEntitySkullRenderer blend as vanilla does.
 Tested again in build: 28
 
-B-040 | open | small
+B-040 | fixed | small
 What happens: after one resource pack is added, a second one is ignored until the screen is opened again.
 How to make it happen: Options, Resource Packs, add a pack, add another one.
 Found in build: 28 (1.8.8's screen has the same code)
 Real cause: after an import the screen made its buttons a second time without removing the first ones, so one click opened two file pickers and the chosen file belonged to the wrong one.
 Fix, and commit: the old buttons are removed first.
+Tested again in build: 29
+
+B-041 | open | small
+What happens: a broken resource pack (bad pack.mcmeta, or not a zip) is added without any message, never shows in the list, stays stored and fails again at every start.
+How to make it happen: Options, Resource Packs, choose a text file named .zip.
+Found in build: 29 (1.8.8 has the same code)
+Real cause: the import never checked if the pack can be read.
+Fix, and commit: it is checked right after the import, removed again if it can't be read, and the "import failed" screen shows.
 Tested again in build:
