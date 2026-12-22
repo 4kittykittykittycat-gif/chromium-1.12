@@ -16,7 +16,6 @@ import net.minecraft.crash.CrashReportCategory;
 import net.minecraft.crash.ICrashReportDetail;
 import net.minecraft.util.ReportedException;
 import net.minecraft.util.ResourceLocation;
-import net.optifine.Config;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -139,38 +138,17 @@ public class TextureManager implements ITickable, IResourceManagerReloadListener
 	}
 
 	public void onResourceManagerReload(IResourceManager resourceManager) {
-		Config.dbg("*** Reloading textures ***");
-        Config.log("Resource packs: " + Config.getResourcePackNames());
-		
-        Iterator iterator = this.mapTextureObjects.keySet().iterator();
+		Iterator<Entry<ResourceLocation, ITextureObject>> iterator = this.mapTextureObjects.entrySet().iterator();
 
-        while (iterator.hasNext()) {
-            ResourceLocation resourcelocation = (ResourceLocation)iterator.next();
-            String s = resourcelocation.getResourcePath();
+		while (iterator.hasNext()) {
+			Entry<ResourceLocation, ITextureObject> entry = iterator.next();
+			ITextureObject itextureobject = entry.getValue();
 
-            if (s.startsWith("mcpatcher/") || s.startsWith("optifine/")) {
-                ITextureObject itextureobject = this.mapTextureObjects.get(resourcelocation);
-
-                if (itextureobject instanceof AbstractTexture) {
-                    AbstractTexture abstracttexture = (AbstractTexture)itextureobject;
-                    abstracttexture.deleteGlTexture();
-                }
-
-                iterator.remove();
-            }
-        }
-
-        Iterator<Entry<ResourceLocation, ITextureObject>> iterator1 = this.mapTextureObjects.entrySet().iterator();
-
-        while (iterator1.hasNext()) {
-            Entry<ResourceLocation, ITextureObject> entry = (Entry)iterator1.next();
-            ITextureObject itextureobject1 = entry.getValue();
-
-            if (itextureobject1 == TextureUtil.MISSING_TEXTURE) {
-                iterator1.remove();
-            } else {
-                this.loadTexture(entry.getKey(), itextureobject1);
-            }
-        }
+			if (itextureobject == TextureUtil.MISSING_TEXTURE) {
+				iterator.remove();
+			} else {
+				this.loadTexture(entry.getKey(), itextureobject);
+			}
+		}
 	}
 }

@@ -26,7 +26,6 @@ import net.minecraft.crash.ICrashReportDetail;
 import net.minecraft.util.ReportedException;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
-import net.optifine.CustomItems;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -89,7 +88,6 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 	}
 
 	public void loadTextureAtlas(IResourceManager resourceManager) {
-		CustomItems.updateIcons(this);
 		int i = Minecraft.getGLMaximumTextureSize();
 		Stitcher stitcher = new Stitcher(i, i, 0, this.mipmapLevels);
 		this.mapUploadedSprites.clear();
@@ -247,7 +245,8 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 
 	public ResourceLocation getResourceLocation(TextureAtlasSprite p_184396_1_) {
         ResourceLocation resourcelocation1 = new ResourceLocation(p_184396_1_.getIconName());
-        return this.completeResourceLocation(resourcelocation1);
+        return new ResourceLocation(resourcelocation1.getResourceDomain(),
+				this.basePath + "/" + resourcelocation1.getResourcePath() + ".png");
     }
 
 	public TextureAtlasSprite getAtlasSprite(String iconName) {
@@ -335,17 +334,4 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 		return height;
 	}
 	
-	private boolean isAbsoluteLocation(ResourceLocation p_isAbsoluteLocation_1_) {
-        String s1 = p_isAbsoluteLocation_1_.getResourcePath();
-        return this.isAbsoluteLocationPath(s1);
-    }
-
-    private boolean isAbsoluteLocationPath(String p_isAbsoluteLocationPath_1_) {
-        String s1 = p_isAbsoluteLocationPath_1_.toLowerCase();
-        return s1.startsWith("mcpatcher/") || s1.startsWith("optifine/");
-    }
-    
-    public ResourceLocation completeResourceLocation(ResourceLocation p_completeResourceLocation_1_) {
-        return this.isAbsoluteLocation(p_completeResourceLocation_1_) ? new ResourceLocation(p_completeResourceLocation_1_.getResourceDomain(), p_completeResourceLocation_1_.getResourcePath() + ".png") : new ResourceLocation(p_completeResourceLocation_1_.getResourceDomain(), HString.format("%s/%s%s", new Object[] { this.basePath, p_completeResourceLocation_1_.getResourcePath(), ".png" }));
-    }
 }

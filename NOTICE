@@ -1,0 +1,11 @@
+Eaglercraft Online 1.12.2
+Based on Eaglercraft 1.12.2 u2 by PeytonPlayz585 (Copyright 2025 PeytonPlayz585, Apache License 2.0, see LICENSE).
+Used, changed and shared with his permission, given to maz_35 on December 22, 2026.
+
+His port builds on EaglercraftX by lax1dude and ayunami2000. Minecraft and its files belong to Mojang.
+
+What we changed (each changed file is in the git history after the first commit, which is his source as it was):
+- Built with Gradle files and packing tools from our 1.8.8 instead of the ready-made programs that came with it.
+- Left out the OptiFine classes (net.optifine, and a copy in net.peyton.eagler.resources.StrUtils) that his source contained: OptiFine's
+  code isn't his or ours to share. The game code that called them is vanilla again, and chunk building is our own (RenderGlobal).
+  This means custom item models and textures in OptiFine's resource pack format don't work.

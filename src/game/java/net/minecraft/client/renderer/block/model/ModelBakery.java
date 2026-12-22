@@ -42,7 +42,6 @@ import net.minecraft.util.EnumFacing;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.registry.IRegistry;
 import net.minecraft.util.registry.RegistrySimple;
-import net.optifine.CustomItems;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -172,8 +171,6 @@ public class ModelBakery {
 		this.loadVariantModels();
 		this.loadMultipartVariantModels();
 		this.loadItemModels();
-		CustomItems.update();
-        CustomItems.loadModels(this);
 	}
 
 	private void func_191401_d() {

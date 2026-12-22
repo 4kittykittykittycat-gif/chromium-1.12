@@ -59,8 +59,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
-import net.optifine.Config;
-import net.optifine.CustomItems;
 
 public class RenderItem implements IResourceManagerReloadListener {
 	private static final ResourceLocation RES_ITEM_GLINT = new ResourceLocation(
@@ -75,7 +73,6 @@ public class RenderItem implements IResourceManagerReloadListener {
 	private final TextureManager textureManager;
 	private final ItemColors itemColors;
 	public ModelManager modelManager = null;
-	private ResourceLocation modelLocation = null;
 
 	public RenderItem(TextureManager p_i46552_1_, ModelManager p_i46552_2_, ItemColors p_i46552_3_) {
 		this.textureManager = p_i46552_1_;
@@ -140,14 +137,9 @@ public class RenderItem implements IResourceManagerReloadListener {
 				GlStateManager.enableRescaleNormal();
 				TileEntityItemStackRenderer.instance.renderByItem(stack);
 			} else {
-				if (Config.isCustomItems()) {
-                    model = CustomItems.getCustomItemModel(stack, model, this.modelLocation, false);
-                    this.modelLocation = null;
-                }
-				
 				this.func_191961_a(model, stack);
 
-				if (stack.hasEffect() && (!Config.isCustomItems() || !CustomItems.renderCustomEffect(this, stack, model))) {
+				if (stack.hasEffect()) {
 					this.func_191966_a(model);
 				}
 			}
@@ -157,34 +149,32 @@ public class RenderItem implements IResourceManagerReloadListener {
 	}
 
 	private void func_191966_a(IBakedModel p_191966_1_) {
-		if (!Config.isCustomItems() || CustomItems.isUseGlint()) {
-			GlStateManager.depthMask(false);
-			GlStateManager.depthFunc(514);
-			GlStateManager.disableLighting();
-			GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_COLOR, RealOpenGLEnums.GL_ONE);
-			this.textureManager.bindTexture(RES_ITEM_GLINT);
-			GlStateManager.matrixMode(5890);
-			GlStateManager.pushMatrix();
-			GlStateManager.scale(8.0F, 8.0F, 8.0F);
-			float f = (float) (Minecraft.getSystemTime() % 3000L) / 3000.0F / 8.0F;
-			GlStateManager.translate(f, 0.0F, 0.0F);
-			GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
-			GlStateManager.popMatrix();
-			GlStateManager.pushMatrix();
-			GlStateManager.scale(8.0F, 8.0F, 8.0F);
-			float f1 = (float) (Minecraft.getSystemTime() % 4873L) / 4873.0F / 8.0F;
-			GlStateManager.translate(-f1, 0.0F, 0.0F);
-			GlStateManager.rotate(10.0F, 0.0F, 0.0F, 1.0F);
-			this.func_191965_a(p_191966_1_, -8372020);
-			GlStateManager.popMatrix();
-			GlStateManager.matrixMode(5888);
-			GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);
-			GlStateManager.enableLighting();
-			GlStateManager.depthFunc(515);
-			GlStateManager.depthMask(true);
-			this.textureManager.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-		}
+		GlStateManager.depthMask(false);
+		GlStateManager.depthFunc(514);
+		GlStateManager.disableLighting();
+		GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_COLOR, RealOpenGLEnums.GL_ONE);
+		this.textureManager.bindTexture(RES_ITEM_GLINT);
+		GlStateManager.matrixMode(5890);
+		GlStateManager.pushMatrix();
+		GlStateManager.scale(8.0F, 8.0F, 8.0F);
+		float f = (float) (Minecraft.getSystemTime() % 3000L) / 3000.0F / 8.0F;
+		GlStateManager.translate(f, 0.0F, 0.0F);
+		GlStateManager.rotate(-50.0F, 0.0F, 0.0F, 1.0F);
+		this.func_191965_a(p_191966_1_, -8372020);
+		GlStateManager.popMatrix();
+		GlStateManager.pushMatrix();
+		GlStateManager.scale(8.0F, 8.0F, 8.0F);
+		float f1 = (float) (Minecraft.getSystemTime() % 4873L) / 4873.0F / 8.0F;
+		GlStateManager.translate(-f1, 0.0F, 0.0F);
+		GlStateManager.rotate(10.0F, 0.0F, 0.0F, 1.0F);
+		this.func_191965_a(p_191966_1_, -8372020);
+		GlStateManager.popMatrix();
+		GlStateManager.matrixMode(5888);
+		GlStateManager.blendFunc(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA);
+		GlStateManager.enableLighting();
+		GlStateManager.depthFunc(515);
+		GlStateManager.depthMask(true);
+		this.textureManager.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
 	}
 
 	private void putQuadNormal(WorldRenderer renderer, BakedQuad quad) {
@@ -237,18 +227,6 @@ public class RenderItem implements IResourceManagerReloadListener {
 			@Nullable EntityLivingBase entitylivingbaseIn) {
 		IBakedModel ibakedmodel = this.itemModelMesher.getItemModel(stack);
 		Item item = stack.getItem();
-		
-		if (Config.isCustomItems()) {
-            if (item != null && item.hasCustomProperties()) {
-                this.modelLocation = ibakedmodel.getOverrides().applyOverride(stack, worldIn, entitylivingbaseIn);
-            }
-
-            IBakedModel ibakedmodel1 = CustomItems.getCustomItemModel(stack, ibakedmodel, this.modelLocation, true);
-
-            if (ibakedmodel1 != ibakedmodel) {
-                return ibakedmodel1;
-            }
-        }
 
 		if (item != null && item.hasCustomProperties()) {
 			ResourceLocation resourcelocation = ibakedmodel.getOverrides().applyOverride(stack, worldIn,
@@ -289,9 +267,7 @@ public class RenderItem implements IResourceManagerReloadListener {
 				GlStateManager.cullFace(RealOpenGLEnums.GL_FRONT);
 			}
 
-			CustomItems.setRenderOffHand(leftHanded);
 			this.renderItem(stack, bakedmodel);
-			CustomItems.setRenderOffHand(false);
 			GlStateManager.cullFace(RealOpenGLEnums.GL_BACK);
 			GlStateManager.popMatrix();
 			GlStateManager.disableRescaleNormal();

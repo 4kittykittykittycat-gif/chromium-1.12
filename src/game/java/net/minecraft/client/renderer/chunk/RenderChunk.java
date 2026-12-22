@@ -39,7 +39,6 @@ public class RenderChunk {
 	private int frameIndex = -1;
 	private boolean needsUpdate = true;
 	private boolean needsUpdateCustom;
-	private boolean playerUpdate = false;
 	
 	private RenderChunk[] renderChunksOfset16 = new RenderChunk[6];
 	
@@ -250,34 +249,16 @@ public class RenderChunk {
 
 		this.needsUpdate = true;
 		this.needsUpdateCustom = needsUpdateIn;
-		
-		if (this.isWorldPlayerUpdate()) {
-            this.playerUpdate = true;
-        }
 	}
 
 	public void clearNeedsUpdate() {
 		this.needsUpdate = false;
 		this.needsUpdateCustom = false;
-		this.playerUpdate = false;
 	}
 
 	public boolean isNeedsUpdate() {
 		return this.needsUpdate;
 	}
-	
-	public boolean isPlayerUpdate() {
-		return this.playerUpdate;
-	}
-	
-	private boolean isWorldPlayerUpdate()	{
-        if (this.world instanceof WorldClient)	{
-            WorldClient worldclient = (WorldClient)this.world;
-            return worldclient.isPlayerUpdate();
-        }	else	{
-            return false;
-        }
-    }
 
 	public boolean isNeedsUpdateCustom() {
 		return this.needsUpdate && this.needsUpdateCustom;

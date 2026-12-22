@@ -66,7 +66,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameType;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.optifine.TextureUtils;
 import net.peyton.eagler.minecraft.texture.DynamicTextureLightmap;
 
 public class EntityRenderer implements IResourceManagerReloadListener {
@@ -851,14 +850,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 		return i > 200 ? 1.0F : 0.7F + MathHelper.sin(((float) i - partialTicks) * (float) Math.PI * 0.2F) * 0.3F;
 	}
 
-	private boolean initialized = false;
 	public void updateCameraAndRender(float partialTicks, long nanoTime) {
-		
-		if(!this.initialized) {
-			TextureUtils.registerResourceListener();
-			initialized = true;
-		}
-		
+
 		boolean flag = Display.isActive();
 
 		if (!flag && this.mc.gameSettings.pauseOnLostFocus

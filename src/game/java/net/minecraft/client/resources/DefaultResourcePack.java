@@ -19,7 +19,7 @@ import net.minecraft.client.resources.data.MetadataSerializer;
 import net.minecraft.util.ResourceLocation;
 
 public class DefaultResourcePack extends ResourceIndex implements IResourcePack {
-	public static final Set<String> DEFAULT_RESOURCE_DOMAINS = ImmutableSet.<String>of("minecraft", "eagler", "optifine");
+	public static final Set<String> DEFAULT_RESOURCE_DOMAINS = ImmutableSet.<String>of("minecraft", "eagler");
 	
 	private final Collection<String> propertyFilesIndex;
 

@@ -1,12 +1,9 @@
-.gradle
-.settings
-.classpath
-.project
-build
-bin
 javascript/eagruntime.js
 javascript/classes.wasm
 javascript/classes.wasm.teadbg
 javascript/assets.epk
+javascript/lang.tmp.epk
 javascript_dist/assets.epw
-javascript_dist/EaglercraftX_1.8_*
+javascript_dist/*.html
+!javascript_dist/index.html
+javascript_dist/bootstrap.js

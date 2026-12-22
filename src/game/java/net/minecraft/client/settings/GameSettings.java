@@ -36,7 +36,6 @@ import net.minecraft.util.SoundCategory;
 import net.minecraft.util.datafix.FixTypes;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.EnumDifficulty;
-import net.optifine.Config;
 
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
@@ -182,14 +181,13 @@ public class GameSettings {
 	public boolean enableFNAWSkins = true;
 	public boolean hasHiddenPhishWarning = false;
 	public boolean hideDefaultUsernameWarning = false;
-	public int ofChunkUpdates = 1;
+	public int chunkUpdates = 1;
 	public boolean chunkFix = true;
 	
 	public boolean hudFps = true;
 	public boolean hudCoords = true;
 	public boolean fog = true;
 	
-	public boolean customItemsOF = true;
 
 	public GameSettings(Minecraft mcIn) {
 		this.keyBindings = (KeyBinding[]) ArrayUtils.addAll(
@@ -208,7 +206,6 @@ public class GameSettings {
 		GameSettings.Options.RENDER_DISTANCE.setValueMax(16.0F);
 		this.renderDistanceChunks = 4;
 		this.loadOptions();
-		Config.initGameSettings(this);
 	}
 
 	public GameSettings() {
@@ -459,10 +456,10 @@ public class GameSettings {
 		}
 		
 		if (settingsOption == GameSettings.Options.CHUNK_UPDATES) {
-            ++this.ofChunkUpdates;
+            ++this.chunkUpdates;
 
-            if (this.ofChunkUpdates > 5) {
-                this.ofChunkUpdates = 1;
+            if (this.chunkUpdates > 5) {
+                this.chunkUpdates = 1;
             }
         }
 		
@@ -482,10 +479,6 @@ public class GameSettings {
 			this.fog = !this.fog;
 		}
 		
-		if (settingsOption == GameSettings.Options.OF_CUSTOM_ITEMS) {
-			this.customItemsOF = !this.customItemsOF;
-			this.mc.renderGlobal.loadRenderers();
-		}
 
 		this.saveOptions();
 	}
@@ -562,8 +555,6 @@ public class GameSettings {
 			return this.hudFps;
 		case FOG:
 			return this.fog;
-		case OF_CUSTOM_ITEMS:
-			return this.customItemsOF;
 		default:
 			return false;
 		}
@@ -657,7 +648,7 @@ public class GameSettings {
 		} else if (settingOption == GameSettings.Options.ATTACK_INDICATOR) {
 			return s + getTranslation(ATTACK_INDICATORS, this.attackIndicator);
 		} else if (settingOption == GameSettings.Options.CHUNK_UPDATES) {
-            return s + this.ofChunkUpdates;
+            return s + this.chunkUpdates;
         } else {
 			return s;
 		}
@@ -954,8 +945,8 @@ public class GameSettings {
 					}
 					
 					if ("ofChunkUpdates".equals(s1)) {
-                        this.ofChunkUpdates = Integer.valueOf(s2).intValue();
-                        this.ofChunkUpdates = Config.limit(this.ofChunkUpdates, 1, 5);
+                        this.chunkUpdates = Integer.valueOf(s2).intValue();
+                        this.chunkUpdates = MathHelper.clamp(this.chunkUpdates, 1, 5);
                     }
 					
 					if ("chunkFix".equals(s1)) {
@@ -974,9 +965,6 @@ public class GameSettings {
 						this.fog = "true".equals(s2);
 					}
 					
-					if ("customItemsOF".equals(s1)) {
-						this.customItemsOF = "true".equals(s2);
-					}
 					
 					for (KeyBinding keybinding : this.keyBindings) {
 						if (s1.equals("key_" + keybinding.getKeyDescription())) {
@@ -1119,12 +1107,11 @@ public class GameSettings {
 			printwriter.println("enableFNAWSkins:" + this.enableFNAWSkins);
 			printwriter.println("hasHiddenPhishWarning:" + this.hasHiddenPhishWarning);
 			printwriter.println("hideDefaultUsernameWarning:" + this.hideDefaultUsernameWarning);
-			printwriter.println("ofChunkUpdates:" + this.ofChunkUpdates);
+			printwriter.println("ofChunkUpdates:" + this.chunkUpdates);
 			printwriter.println("chunkFix:" + this.chunkFix);
 			printwriter.println("hudFps:" + this.hudFps);
 			printwriter.println("hudCoords:" + this.hudCoords);
 			printwriter.println("fog:" + this.fog);
-			printwriter.println("customItemsOF:" + this.customItemsOF);
 
 			for (KeyBinding keybinding : this.keyBindings) {
 				printwriter.println("key_" + keybinding.getKeyDescription() + ":" + keybinding.getKeyCode());
@@ -1249,8 +1236,7 @@ public class GameSettings {
 		CHUNK_FIX("options.chunkFix", false, true),
 		HUD_FPS("options.hud.fps", false, true),
 		HUD_COORDS("options.hud.coords", false, true),
-		FOG("options.fog", false, true),
-		OF_CUSTOM_ITEMS("options.customItemsOF", false, true);
+		FOG("options.fog", false, true);
 
 		// NARRATOR("options.narrator", false, false),
 		private final boolean enumFloat;

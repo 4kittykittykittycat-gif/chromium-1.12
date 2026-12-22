@@ -14,8 +14,6 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.optifine.Config;
-import net.optifine.CustomItems;
 
 public abstract class LayerArmorBase<T extends ModelBase> implements LayerRenderer<EntityLivingBase> {
 	protected static final ResourceLocation ENCHANTED_ITEM_GLINT_RES = new ResourceLocation(
@@ -67,9 +65,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 				this.setModelSlotVisible(t, slotIn);
 				boolean flag = this.isLegSlot(slotIn);
 				
-				if (!Config.isCustomItems() || !CustomItems.bindCustomArmorTexture(itemstack, slotIn, (String)null)) {
-					this.renderer.bindTexture(this.getArmorResource(itemarmor, flag));
-                }
+				this.renderer.bindTexture(this.getArmorResource(itemarmor, flag));
 
 				switch (itemarmor.getArmorMaterial()) {
 				case LEATHER:
@@ -79,9 +75,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 					float f2 = (float) (i & 255) / 255.0F;
 					GlStateManager.color(this.colorR * f, this.colorG * f1, this.colorB * f2, this.alpha);
 					t.render(entityLivingBaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
-					if (!Config.isCustomItems() || !CustomItems.bindCustomArmorTexture(itemstack, slotIn, "overlay")) {
-						this.renderer.bindTexture(this.getArmorResource(itemarmor, flag, "overlay"));
-                    }
+				this.renderer.bindTexture(this.getArmorResource(itemarmor, flag, "overlay"));
 
 				case CHAIN:
 				case IRON:
@@ -91,7 +85,7 @@ public abstract class LayerArmorBase<T extends ModelBase> implements LayerRender
 					t.render(entityLivingBaseIn, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch, scale);
 
 				default:
-					if (!this.skipRenderGlint && itemstack.isItemEnchanted() && (!Config.isCustomItems() || !CustomItems.renderCustomArmorEffect(entityLivingBaseIn, itemstack, t, limbSwing, limbSwingAmount, partialTicks, ageInTicks, netHeadYaw, headPitch, scale))) {
+					if (!this.skipRenderGlint && itemstack.isItemEnchanted()) {
 						renderEnchantedGlint(this.renderer, entityLivingBaseIn, t, limbSwing, limbSwingAmount,
 								partialTicks, ageInTicks, netHeadYaw, headPitch, scale);
 					}

@@ -11,8 +11,6 @@ import net.minecraft.init.Items;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.optifine.Config;
-import net.optifine.CustomItems;
 
 public class LayerElytra implements LayerRenderer<EntityLivingBase> {
 	/** The basic Elytra texture. */
@@ -46,18 +44,12 @@ public class LayerElytra implements LayerRenderer<EntityLivingBase> {
 				} else {
 					ResourceLocation resourcelocation1 = TEXTURE_ELYTRA;
 
-	                if (Config.isCustomItems()) {
-	                    resourcelocation1 = CustomItems.getCustomElytraTexture(itemstack, resourcelocation1);
-	                }
 
 	                this.renderPlayer.bindTexture(resourcelocation1);
 				}
 			} else {
                 ResourceLocation resourcelocation = TEXTURE_ELYTRA;
 
-                if (Config.isCustomItems()) {
-                    resourcelocation = CustomItems.getCustomElytraTexture(itemstack, resourcelocation);
-                }
 
                 this.renderPlayer.bindTexture(resourcelocation);
 			}

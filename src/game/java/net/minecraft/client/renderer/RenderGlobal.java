@@ -90,7 +90,6 @@ import net.minecraft.world.IWorldEventListener;
 import net.minecraft.world.World;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.Chunk;
-import net.optifine.Config;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -112,8 +111,9 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 	private final RenderManager renderManager;
 	private WorldClient theWorld;
 	private Set<RenderChunk> chunksToUpdate = Sets.<RenderChunk>newLinkedHashSet();
-	public Set chunksToResortTransparency = Sets.newLinkedHashSet();
-    public Set chunksToUpdateForced = Sets.newLinkedHashSet();
+	private final Set<RenderChunk> translucentChunksToSort = Sets.<RenderChunk>newLinkedHashSet();
+	/** Changed chunks close to the player: built before the ones in {@link #chunksToUpdate}. */
+	private Set<RenderChunk> nearChunksToUpdate = Sets.<RenderChunk>newLinkedHashSet();
 	private List<RenderGlobal.ContainerLocalRenderInformation> renderInfos = Lists.<RenderGlobal.ContainerLocalRenderInformation>newArrayListWithCapacity(
 			69696);
 	private final Set<TileEntity> setTileEntities = Sets.<TileEntity>newHashSet();
@@ -443,6 +443,8 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 			this.loadRenderers();
 		} else {
 			this.chunksToUpdate.clear();
+			this.nearChunksToUpdate.clear();
+			this.translucentChunksToSort.clear();
 			this.renderInfos.clear();
 
 			if (this.viewFrustum != null) {
@@ -491,6 +493,8 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 
 	protected void stopChunkUpdates() {
 		this.chunksToUpdate.clear();
+		this.nearChunksToUpdate.clear();
+		this.translucentChunksToSort.clear();
 		this.renderDispatcher.stopChunkUpdates();
 	}
 
@@ -734,7 +738,7 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 		RenderChunk renderchunk = this.viewFrustum.getRenderChunk(blockpos1);
 		BlockPos blockpos = new BlockPos(MathHelper.floor(d3 / 16.0D) * 16, MathHelper.floor(d4 / 16.0D) * 16,
 				MathHelper.floor(d5 / 16.0D) * 16);
-		this.displayListEntitiesDirty = this.displayListEntitiesDirty || !this.chunksToUpdate.isEmpty()
+		this.displayListEntitiesDirty = this.displayListEntitiesDirty || !this.chunksToUpdate.isEmpty() || !this.nearChunksToUpdate.isEmpty()
 				|| viewEntity.posX != this.lastViewEntityX || viewEntity.posY != this.lastViewEntityY
 				|| viewEntity.posZ != this.lastViewEntityZ
 				|| (double) viewEntity.rotationPitch != this.lastViewEntityPitch
@@ -845,18 +849,18 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 
 			if (renderchunk4.isNeedsUpdate() || set.contains(renderchunk4)) {
 				this.displayListEntitiesDirty = true;
-				BlockPos blockpos2 = renderchunk4.getPosition().add(8, 8, 8);
-				
-				//fucking hell
-				boolean flag3 = blockpos1.distanceSq((double)(blockpos2.x + 8), (double)(blockpos2.y + 8), (double)(blockpos2.z + 8)) < (Minecraft.getMinecraft().gameSettings.chunkFix ? 363.0D : 768.0D);
+				BlockPos center = renderchunk4.getPosition().add(8, 8, 8);
+				boolean near = blockpos1.distanceSq((double) center.x, (double) center.y, (double) center.z)
+						< (this.mc.gameSettings.chunkFix ? 363.0D : 768.0D);
 
-				if (!flag3) {
+				if (!near) {
 					this.chunksToUpdate.add(renderchunk4);
-				}else if (!renderchunk4.isPlayerUpdate()) {
-                    this.chunksToUpdateForced.add(renderchunk4);
-                }  else {
+				} else if (renderchunk4.isNeedsUpdateCustom()) {
+					// a block the player changed: in this frame
 					this.renderDispatcher.updateChunkNow(renderchunk4);
 					renderchunk4.clearNeedsUpdate();
+				} else {
+					this.nearChunksToUpdate.add(renderchunk4);
 				}
 			}
 		}
@@ -970,12 +974,12 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 				this.prevRenderSortY = entityIn.posY;
 				this.prevRenderSortZ = entityIn.posZ;
 				int k = 0;
-				this.chunksToResortTransparency.clear();
+				this.translucentChunksToSort.clear();
 
 				for (int ii = 0, ll = this.renderInfos.size(); ii < ll; ++ii) {
 					RenderGlobal.ContainerLocalRenderInformation renderglobal$containerlocalrenderinformation = this.renderInfos.get(ii);
 					if (renderglobal$containerlocalrenderinformation.renderChunk.compiledChunk.isLayerStarted(blockLayerIn) && k++ < 15) {
-						this.chunksToResortTransparency.add(renderglobal$containerlocalrenderinformation.renderChunk);
+						this.translucentChunksToSort.add(renderglobal$containerlocalrenderinformation.renderChunk);
 					}
 				}
 			}
@@ -1032,7 +1036,7 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 			this.cleanupDamagedBlocks(this.damagedBlocks.values().iterator());
 		}
 		
-		if (!this.setLightUpdates.isEmpty() && this.chunksToUpdate.isEmpty()) {
+		if (!this.setLightUpdates.isEmpty() && this.chunksToUpdate.isEmpty() && this.nearChunksToUpdate.isEmpty()) {
             Iterator<BlockPos> iterator = this.setLightUpdates.iterator();
 
             while (iterator.hasNext()) {
@@ -1244,73 +1248,44 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 	}
 
 	public void updateChunks(long finishTimeNano) {
-		finishTimeNano = (long)((double)finishTimeNano + 1.0E8D);
-        this.displayListEntitiesDirty |= this.renderDispatcher.updateChunks(finishTimeNano);
+		this.displayListEntitiesDirty |= this.renderDispatcher.updateChunks(finishTimeNano + 100000000L);
+		this.buildChunks(this.nearChunksToUpdate, Integer.MAX_VALUE);
 
-        if (this.chunksToUpdateForced.size() > 0) {
-            Iterator iterator = this.chunksToUpdateForced.iterator();
+		if (!this.translucentChunksToSort.isEmpty()) {
+			// one a frame
+			Iterator<RenderChunk> sort = this.translucentChunksToSort.iterator();
 
-            while (iterator.hasNext()) {
-                RenderChunk renderchunk = (RenderChunk)iterator.next();
+			if (this.renderDispatcher.updateTransparencyLater(sort.next())) {
+				sort.remove();
+			}
+		}
 
-                if (!this.renderDispatcher.updateChunkLater(renderchunk)) {
-                    break;
-                }
+		this.buildChunks(this.chunksToUpdate, this.mc.gameSettings.chunkUpdates);
+	}
 
-                renderchunk.clearNeedsUpdate();
-                iterator.remove();
-                this.chunksToUpdate.remove(renderchunk);
-                this.chunksToResortTransparency.remove(renderchunk);
-            }
-        }
+	/** Hands over up to {@code limit} of {@code chunks}. Empty ones cost next to nothing, so they count half. */
+	private void buildChunks(Set<RenderChunk> chunks, int limit) {
+		Iterator<RenderChunk> iterator = chunks.iterator();
+		long done = 0L;
 
-        if (this.chunksToResortTransparency.size() > 0) {
-            Iterator iterator2 = this.chunksToResortTransparency.iterator();
+		while (done < 2L * limit && iterator.hasNext()) {
+			RenderChunk chunk = iterator.next();
+			boolean taken = chunk.isNeedsUpdateCustom() ? this.renderDispatcher.updateChunkNow(chunk)
+					: this.renderDispatcher.updateChunkLater(chunk);
 
-            if (iterator2.hasNext()) {
-                RenderChunk renderchunk2 = (RenderChunk)iterator2.next();
+			if (!taken) {
+				return;
+			}
 
-                if (this.renderDispatcher.updateTransparencyLater(renderchunk2)) {
-                    iterator2.remove();
-                }
-            }
-        }
+			chunk.clearNeedsUpdate();
+			iterator.remove();
+			done += chunk.getCompiledChunk().isEmpty() ? 1L : 2L;
 
-        int j = 0;
-        int k = Config.getUpdatesPerFrame();
-        int i = k * 2;
-
-        if (!this.chunksToUpdate.isEmpty()) {
-            Iterator<RenderChunk> iterator1 = this.chunksToUpdate.iterator();
-
-            while (iterator1.hasNext()) {
-                RenderChunk renderchunk1 = iterator1.next();
-                boolean flag;
-
-                if (renderchunk1.isNeedsUpdateCustom()) {
-                    flag = this.renderDispatcher.updateChunkNow(renderchunk1);
-                } else {
-                    flag = this.renderDispatcher.updateChunkLater(renderchunk1);
-                }
-
-                if (!flag) {
-                    break;
-                }
-
-                renderchunk1.clearNeedsUpdate();
-                iterator1.remove();
-
-                if (renderchunk1.getCompiledChunk().isEmpty() && k < i) {
-                    ++k;
-                }
-
-                ++j;
-
-                if (j >= k) {
-                    break;
-                }
-            }
-        }
+			if (chunks == this.nearChunksToUpdate) {
+				this.chunksToUpdate.remove(chunk);
+				this.translucentChunksToSort.remove(chunk);
+			}
+		}
 	}
 
 	public void renderWorldBorder(Entity entityIn, float partialTicks) {

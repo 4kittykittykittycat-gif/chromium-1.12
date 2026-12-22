@@ -58,7 +58,6 @@ import net.minecraft.util.text.ChatType;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.border.WorldBorder;
-import net.optifine.CustomItems;
 
 public class GuiIngame extends Gui {
 	private static final ResourceLocation VIGNETTE_TEX_PATH = new ResourceLocation("textures/misc/vignette.png");
@@ -499,7 +498,6 @@ public class GuiIngame extends Gui {
 			GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
 					RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
 			RenderHelper.enableGUIStandardItemLighting();
-			CustomItems.setRenderOffHand(false);
 
 			for (int l = 0; l < 9; ++l) {
 				int i1 = i - 90 + l * 20 + 2;
@@ -508,7 +506,6 @@ public class GuiIngame extends Gui {
 			}
 
 			if (!itemstack.func_190926_b()) {
-				CustomItems.setRenderOffHand(true);
 				int l1 = sr.getScaledHeight() - 16 - 3;
 
 				if (enumhandside == EnumHandSide.LEFT) {
@@ -516,7 +513,6 @@ public class GuiIngame extends Gui {
 				} else {
 					this.renderHotbarItem(i + 91 + 10, l1, partialTicks, entityplayer, itemstack);
 				}
-				CustomItems.setRenderOffHand(false);
 			}
 
 			if (this.mc.gameSettings.attackIndicator == 2) {
