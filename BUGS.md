@@ -405,13 +405,13 @@ Real cause: old text; the counter was in the wrong place.
 Fix, and commit: new text; only reads from storage count.
 Tested again in build: 42
 
-B-051 | open | crash
+B-051 | fixed | crash
 What happens: the tab's memory jumps by 1 to 3 GB and it can crash: after a few reloads in a long session, or after four crashes of the built-in server.
 How to make it happen: long test, run 1 on build 49: the fourth reload after 45 minutes of playing. Or make the built-in server fail four times without reloading.
 Found in build: 41, 49
 Real cause: the compiler puts the setup of all classes into one function of 976 KB; it runs once for every page and every new server. Chrome recognizes the same module after a reload, counts on, and then optimizes that function, which takes gigabytes for that size.
 Fix, and commit: every page load and every new server gets a module with a few random bytes in an ignored section, so Chrome starts counting at zero.
-Tested again in build:
+Tested again in build: 51 (eight server restarts: 1.2 to 1.7 GB, before that 3.6 GB at the fourth and a crash at the fifth)
 
 B-052 | fixed | crash
 What happens: with WebGL 1 (old devices) and Mipmap Levels above 0 the whole world is black (u3 list: "webgl1 crash with mipmaps").
