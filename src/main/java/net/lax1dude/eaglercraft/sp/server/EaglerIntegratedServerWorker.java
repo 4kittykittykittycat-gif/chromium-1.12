@@ -142,6 +142,7 @@ public class EaglerIntegratedServerWorker {
 					currentProcess.stopServer();
 				}
 
+				eaglercraftonline.SaveWarning.reset();
 				currentProcess = new EaglerMinecraftServer(pkt.mcDataDir, pkt.folderName, pkt.worldName, pkt.ownerName,
 						pkt.initialViewDistance, newWorldSettings, pkt.demoMode, anvilConverter);
 				currentProcess.setBaseServerProperties(EnumDifficulty.getDifficultyEnum(pkt.initialDifficulty),

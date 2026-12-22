@@ -295,6 +295,13 @@ public class SingleplayerServerController {
 				// LANServerController.closeLAN();
 				localPlayerNetworkManager.isPlayerChannelOpen = false;
 				statusState = IntegratedServerState.WORLD_NONE;
+				if (issuesDetected.remove(Integer.valueOf(eaglercraftonline.SaveWarning.ISSUE_SAVE_FAILED))) {
+					Minecraft.getMinecraft()
+							.displayGuiScreen(new net.lax1dude.eaglercraft.minecraft.GuiScreenGenericErrorMessage(
+									"The last changes to this world were not saved",
+									"The browser's storage is full. Free some space on this device.",
+									new net.minecraft.client.gui.GuiMainMenu()));
+				}
 				break;
 			case IPCPacket06RenameWorldNBT.ID:
 				statusState = IntegratedServerState.WORLD_NONE;

@@ -1,6 +1,8 @@
 package eaglercraftonline;
 
 import net.lax1dude.eaglercraft.EagRuntime;
+import net.lax1dude.eaglercraft.sp.ipc.IPCPacket1CIssueDetected;
+import net.lax1dude.eaglercraft.sp.server.EaglerIntegratedServerWorker;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
@@ -11,12 +13,27 @@ import net.minecraft.util.text.TextFormatting;
  */
 public class SaveWarning {
 
+	public static final int ISSUE_SAVE_FAILED = 0x65;
+
 	private static boolean failed = false;
+	private static boolean reported = false;
 	private static long lastTold = -1L;
 
 	/** Called where a file could not be stored */
 	public static void failed() {
 		failed = true;
+		if (!reported && EaglerIntegratedServerWorker.getServer() != null) {
+			// the client shows a screen about it after "Save and Quit"
+			reported = true;
+			EaglerIntegratedServerWorker.sendIPCPacket(new IPCPacket1CIssueDetected(ISSUE_SAVE_FAILED));
+		}
+	}
+
+	/** A world is starting */
+	public static void reset() {
+		failed = false;
+		reported = false;
+		lastTold = -1L;
 	}
 
 	/** Every tick of the server */
