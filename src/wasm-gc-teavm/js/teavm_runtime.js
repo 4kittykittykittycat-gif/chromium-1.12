@@ -695,6 +695,22 @@ async function wrapImports(wasmModule, imports) {
 }*/
 
 /**
+ * The compiler puts the setup of all classes into one function of almost 1 MB, it runs once for every page and every
+ * integrated server. Chrome recognizes a module it has seen, also after a reload, and keeps counting how often its
+ * functions ran; after a few times it wants to optimize that one, which takes gigabytes and closes the tab. A section
+ * with random bytes, which WebAssembly ignores, makes every module a new one that starts at zero.
+ * @param {string} url
+ * @return {!Promise<!WebAssembly.Module>}
+ */
+async function compileClassesModule(url) {
+    const bytes = await (await fetch(url)).arrayBuffer();
+    const section = new Uint8Array(24);
+    section.set([0, 22, 5, 102, 114, 101, 115, 104]); // custom section, 22 bytes, name "fresh"
+    self.crypto.getRandomValues(section.subarray(8));
+    return await WebAssembly.compileStreaming(new Response(new Blob([bytes, section], { "type": "application/wasm" })));
+}
+
+/**
  * @param {string|!WebAssembly.Module} path
  * @param {Object} options
  * @return {!Promise<Object>}
@@ -707,7 +723,7 @@ async function load(path, options) {
     let deobfuscatorOptions = options.stackDeobfuscator || {};
     let [deobfuscatorFactory, module, debugInfo] = await Promise.all([
         deobfuscatorOptions.enabled ? getDeobfuscator(deobfuscatorOptions) : Promise.resolve(null),
-        (path instanceof WebAssembly.Module) ? Promise.resolve(path) : WebAssembly.compileStreaming(fetch(path)),
+        (path instanceof WebAssembly.Module) ? Promise.resolve(path) : compileClassesModule(path),
         fetchExternalDebugInfo(deobfuscatorOptions.infoLocation, deobfuscatorOptions)
     ]);
 
@@ -856,7 +872,7 @@ function setupAsyncCallbackPoll(importObj) {
 
 wasmGC = (function() {
     //include();
-    return { load, defaults, wrapImport };
+    return { load, defaults, wrapImport, compileClassesModule };
 })();
 
 })();

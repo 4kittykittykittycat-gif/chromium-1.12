@@ -50,6 +50,8 @@ function initializeClientPlatfSP(spImports) {
 	/** @type {string|null} */
 	var workerURL = null;
 
+	var serverStarts = 0;
+
 	/**
 	 * @return {Promise<boolean>}
 	 */
@@ -114,6 +116,15 @@ function initializeClientPlatfSP(spImports) {
 			}catch(exx) {
 			}
 			return false;
+		}
+		
+		if(serverStarts++ > 0 && (typeof classesWASMModuleURL === "string")) {
+			// see compileClassesModule
+			try {
+				classesWASMModule = await wasmGC.compileClassesModule(classesWASMModuleURL);
+			}catch(ex) {
+				eagStackTrace(ERROR, "Could not compile the classes again, the first module is used", ex);
+			}
 		}
 		
 		workerObj.postMessage({

@@ -405,12 +405,12 @@ Real cause: old text; the counter was in the wrong place.
 Fix, and commit: new text; only reads from storage count.
 Tested again in build: 42
 
-B-051 | not planned | memory
-What happens: after four crashes of the built-in server in the same page, the tab's memory jumps by 1 to 2 GB and can run out.
-How to make it happen: crash the server on purpose four times without reloading. Reloading the page six times and opening worlds stays flat.
-Found in build: 41
-Real cause: the compiler puts the setup of all classes into one function of 976 KB; it runs once for every new server, and after about five times the browser starts optimizing it, which takes gigabytes for that size.
-Fix, and commit: the crash screen says to reload when it happens again; a real fix needs a change in the compiler.
+B-051 | open | crash
+What happens: the tab's memory jumps by 1 to 3 GB and it can crash: after a few reloads in a long session, or after four crashes of the built-in server.
+How to make it happen: long test, run 1 on build 49: the fourth reload after 45 minutes of playing. Or make the built-in server fail four times without reloading.
+Found in build: 41, 49
+Real cause: the compiler puts the setup of all classes into one function of 976 KB; it runs once for every page and every new server. Chrome recognizes the same module after a reload, counts on, and then optimizes that function, which takes gigabytes for that size.
+Fix, and commit: every page load and every new server gets a module with a few random bytes in an ignored section, so Chrome starts counting at zero.
 Tested again in build:
 
 B-052 | fixed | crash

@@ -34,6 +34,8 @@ const eagruntimeImpl = {
 
 /** @type {WebAssembly.Module} */
 var classesWASMModule = null;
+/** @type {*} */
+var classesWASMModuleURL = null;
 /** @type {WebAssembly.Module} */
 var classesDeobfWASMModule = null;
 /** @type {Int8Array} */

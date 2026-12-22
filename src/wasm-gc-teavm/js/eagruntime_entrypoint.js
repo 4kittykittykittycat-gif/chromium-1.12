@@ -73,6 +73,7 @@ async function entryPoint() {
 		});
 
 		classesWASMModule = teavm.modules.classes;
+		classesWASMModuleURL = classesWASM;
 		classesDeobfWASMModule = teavm.modules.deobfuscator;
 		classesTEADBG = teavm.exports.debugInfo;
 
