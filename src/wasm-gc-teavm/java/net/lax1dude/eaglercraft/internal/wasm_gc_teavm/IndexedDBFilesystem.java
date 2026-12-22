@@ -128,6 +128,7 @@ public class IndexedDBFilesystem implements IEaglerFilesystem {
 		Uint8Array arr = new Uint8Array(len);
 		arr.set(WASMGCBufferAllocator.getByteBufferView(data));
 		if(!eaglerWrite(database, BetterJSStringConverter.stringToJS(pathName), arr.getBuffer())) {
+			eaglercraftonline.SaveWarning.failed();
 			throw new EaglerFileSystemException("Failed to write " + len + " byte file to indexeddb table: " + pathName);
 		}
 	}

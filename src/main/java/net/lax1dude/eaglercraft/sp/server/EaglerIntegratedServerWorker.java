@@ -151,7 +151,7 @@ public class EaglerIntegratedServerWorker {
 				String[] worlds = FileUtils.worldsList.getAllLines();
 				if (worlds == null || (worlds.length == 1 && worlds[0].trim().isEmpty())) {
 					FileUtils.worldsList.setAllChars(pkt.folderName);
-				} else {
+				} else if (!java.util.Arrays.asList(worlds).contains(pkt.folderName)) {
 					String[] s = new String[worlds.length + 1];
 					s[0] = pkt.folderName;
 					System.arraycopy(worlds, 0, s, 1, worlds.length);

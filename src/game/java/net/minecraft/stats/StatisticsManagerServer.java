@@ -50,7 +50,11 @@ public class StatisticsManagerServer extends StatisticsManager {
 	}
 
 	public void saveStatFile() {
-		this.statsFile.setAllChars(dumpJson(this.statsData));
+		try {
+			this.statsFile.setAllChars(dumpJson(this.statsData));
+		} catch (RuntimeException ex) {
+			LOGGER.error("Couldn't save statistics to {}", this.statsFile, ex);
+		}
 	}
 
 	/**

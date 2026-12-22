@@ -158,17 +158,20 @@ public class ChunkProviderServer implements IChunkProvider {
 		}
 	}
 
-	private void saveChunkData(Chunk chunkIn) {
+	/** false if it could not be stored, it is tried again later */
+	private boolean saveChunkData(Chunk chunkIn) {
 		try {
 			chunkIn.setLastSaveTime(this.worldObj.getTotalWorldTime());
 			this.chunkLoader.saveChunk(this.worldObj, chunkIn);
 			++EaglerMinecraftServer.counterChunkWrite;
+			return true;
 		} catch (IOException ioexception) {
 			LOGGER.error("Couldn't save chunk", (Throwable) ioexception);
 		} catch (MinecraftException minecraftexception) {
 			LOGGER.error("Couldn't save chunk; already in use by another instance of Minecraft?",
 					(Throwable) minecraftexception);
 		}
+		return false;
 	}
 
 	public boolean saveChunks(boolean p_186027_1_) {
@@ -183,8 +186,7 @@ public class ChunkProviderServer implements IChunkProvider {
 			}
 
 			if (chunk.needsSaving(p_186027_1_)) {
-				this.saveChunkData(chunk);
-				chunk.setModified(false);
+				chunk.setModified(!this.saveChunkData(chunk));
 				++i;
 
 				if (i == 24 && !p_186027_1_) {

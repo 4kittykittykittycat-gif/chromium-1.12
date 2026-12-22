@@ -260,3 +260,19 @@ Found in build: 18
 Real cause: the messages are meant for Eaglercraft servers.
 Fix, and commit: one clear message; a kick text from the server (such as "Outdated client") is shown as it is.
 Tested again in build: 19
+
+B-033 | open | worlds
+What happens: with a full disk the singleplayer server crashes; the save routine could also delete both copies of level.dat.
+How to make it happen: limit the browser's storage to 20 kB more than it uses, fly to new land.
+Found in build: 19
+Real cause: a failed write ended the server; the original's delete-and-rename isn't safe when writing fails.
+Fix, and commit: level.dat and player files are replaced in one step, unsaved chunks are tried again, and a red chat line says that the world can't be saved.
+Tested again in build:
+
+B-034 | open | worlds
+What happens: a world whose level.dat is damaged disappears from the list without a word.
+How to make it happen: overwrite level.dat and level.dat_old with junk.
+Found in build: 19
+Real cause: the list skipped it.
+Fix, and commit: the list names damaged worlds; their files are kept.
+Tested again in build:

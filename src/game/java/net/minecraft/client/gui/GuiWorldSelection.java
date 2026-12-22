@@ -106,6 +106,11 @@ public class GuiWorldSelection extends GuiScreen {
 		this.worldVersTooltip = null;
 		this.selectionList.drawScreen(mouseX, mouseY, partialTicks);
 		this.drawCenteredString(this.fontRendererObj, this.title, this.width / 2, 20, 16777215);
+		if (!net.peyton.eagler.fs.FileUtils.damagedWorlds.isEmpty()) {
+			this.drawCenteredString(this.fontRendererObj, this.fontRendererObj.trimStringToWidth(
+					"Damaged, can't be opened: " + String.join(", ", net.peyton.eagler.fs.FileUtils.damagedWorlds),
+					this.width - 8), this.width / 2, this.height - 62, 0xFF7777);
+		}
 		super.drawScreen(mouseX, mouseY, partialTicks);
 
 		if (this.worldVersTooltip != null) {

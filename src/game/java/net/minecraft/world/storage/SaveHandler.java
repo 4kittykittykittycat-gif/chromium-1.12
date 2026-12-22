@@ -7,6 +7,7 @@ import java.util.List;
 
 import javax.annotation.Nullable;
 
+import net.lax1dude.eaglercraft.EaglerOutputStream;
 import net.lax1dude.eaglercraft.internal.vfs2.VFile2;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.CompressedStreamTools;
@@ -114,25 +115,17 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
 		nbttagcompound1.setTag("Data", nbttagcompound);
 
 		try {
-			VFile2 file1 = new VFile2(this.worldDirectory, "level.dat_new");
+			// The browser stores a file completely or not at all, so level.dat is replaced in one step. The
+			// original's delete-and-rename lost both copies when the storage was full.
 			VFile2 file2 = new VFile2(this.worldDirectory, "level.dat_old");
 			VFile2 file3 = new VFile2(this.worldDirectory, "level.dat");
-			CompressedStreamTools.writeCompressed(nbttagcompound1, file1.getOutputStream());
+			EaglerOutputStream bytes = new EaglerOutputStream();
+			CompressedStreamTools.writeCompressed(nbttagcompound1, bytes);
+			byte[] current = file3.getAllBytes();
+			file3.setAllBytes(bytes.toByteArray());
 
-			if (file2.exists()) {
-				file2.delete();
-			}
-
-			file3.renameTo(file2);
-
-			if (file3.exists()) {
-				file3.delete();
-			}
-
-			file1.renameTo(file3);
-
-			if (file1.exists()) {
-				file1.delete();
+			if (current != null) {
+				file2.setAllBytes(current);
 			}
 		} catch (Exception exception) {
 			exception.printStackTrace();
@@ -152,15 +145,10 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
 	public void writePlayerData(EntityPlayer player) {
 		try {
 			NBTTagCompound nbttagcompound = player.writeToNBT(new NBTTagCompound());
-			VFile2 file1 = new VFile2(this.playersDirectory, player.getCachedUniqueIdString() + ".dat.tmp");
 			VFile2 file2 = new VFile2(this.playersDirectory, player.getCachedUniqueIdString() + ".dat");
-			CompressedStreamTools.writeCompressed(nbttagcompound, file1.getOutputStream());
-
-			if (file2.exists()) {
-				file2.delete();
-			}
-
-			file1.renameTo(file2);
+			EaglerOutputStream bytes = new EaglerOutputStream();
+			CompressedStreamTools.writeCompressed(nbttagcompound, bytes);
+			file2.setAllBytes(bytes.toByteArray());
 		} catch (Exception var5) {
 			LOGGER.warn("Failed to save player data for {}", (Object) player.getName());
 		}

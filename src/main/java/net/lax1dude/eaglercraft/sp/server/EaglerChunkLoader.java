@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import net.lax1dude.eaglercraft.internal.vfs2.EaglerFileSystemException;
 import net.lax1dude.eaglercraft.internal.vfs2.VFile2;
 import net.minecraft.world.MinecraftException;
 import net.minecraft.world.World;
@@ -101,6 +102,9 @@ public class EaglerChunkLoader extends AnvilChunkLoader {
 		VFile2 file = new VFile2(chunkDirectory, getChunkPath(var2.xPosition, var2.zPosition) + ".dat");
 		try (OutputStream os = file.getOutputStream()) {
 			CompressedStreamTools.writeCompressed(fileData, os);
+		} catch (EaglerFileSystemException ex) {
+			// the caller reports it, the server goes on
+			throw new IOException("Could not store chunk " + var2.xPosition + ", " + var2.zPosition, ex);
 		}
 	}
 

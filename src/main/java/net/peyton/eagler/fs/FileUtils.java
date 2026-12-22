@@ -40,14 +40,23 @@ public class FileUtils {
 	
 	public static final String dataDir = "eaglercraft";
 
+	/** Folders with a level.dat that can't be read; the world list says so, their files are kept */
+	public static final List<String> damagedWorlds = new ArrayList<>();
+
 	public static List<WorldSummary> getSaveList(VFile2 savesDirectory, SaveFormatOld saveFormat) {
 		convertWorldListIfNeeded(savesDirectory);
 		ArrayList<WorldSummary> arraylist = Lists.newArrayList();
+		damagedWorlds.clear();
 		if (worldsList.exists()) {
 			String[] lines = worldsList.getAllLines();
 			for (int i = 0; i < lines.length; ++i) {
 				String s = lines[i];
 				WorldInfo worldinfo = saveFormat.getWorldInfo(s);
+				if (worldinfo == null && !s.trim().isEmpty() && !damagedWorlds.contains(s)
+						&& (WorldsDB.newVFile(savesDirectory, s, "level.dat").exists()
+								|| WorldsDB.newVFile(savesDirectory, s, "level.dat_old").exists())) {
+					damagedWorlds.add(s);
+				}
 				if (worldinfo != null && (worldinfo.getSaveVersion() == 19132 || worldinfo.getSaveVersion() == 19133)) {
 					boolean flag = worldinfo.getSaveVersion() != 19133;
 					String s1 = worldinfo.getWorldName();
@@ -125,9 +134,6 @@ public class FileUtils {
 	}
 
 	public static void formatWorldList(String[] worlds) {
-		if(worldsList.exists()) {
-			worldsList.delete();
-		}
 		List<String> list = Arrays.asList(worlds);
 		Set<String> set = new HashSet<String>();
 		list.forEach(world -> {
