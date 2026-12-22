@@ -321,7 +321,8 @@ public class GameSettings {
 			if ((float) i != value) {
 				this.mc.getTextureMapBlocks().setMipmapLevels(this.mipmapLevels);
 				this.mc.getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-				this.mc.getTextureMapBlocks().setBlurMipmapDirect(false, this.mipmapLevels > 0);
+				this.mc.getTextureMapBlocks().setBlurMipmapDirect(false, this.mipmapLevels > 0
+				&& net.lax1dude.eaglercraft.opengl.EaglercraftGPU.checkOpenGLESVersion() >= 300);
 				this.mc.scheduleResourcesRefresh();
 			}
 		}

@@ -303,7 +303,8 @@ public class TextureMap extends AbstractTexture implements ITickableTextureObjec
 	}
 
 	public void setMipmapLevels(int mipmapLevelsIn) {
-		this.mipmapLevels = mipmapLevelsIn;
+		// WebGL 1 can't draw into the smaller levels, which this atlas needs: the whole world would be black
+		this.mipmapLevels = EaglercraftGPU.checkOpenGLESVersion() >= 300 ? mipmapLevelsIn : 0;
 	}
 
 	public TextureAtlasSprite getMissingSprite() {

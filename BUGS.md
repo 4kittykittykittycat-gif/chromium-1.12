@@ -397,13 +397,13 @@ Real cause: a failed read was treated as "this file does not exist", and every e
 Fix, and commit: a failed read is tried again 5 times, then the game stops with the crash screen instead of overwriting; a chunk or player file that can't be read is logged and a copy is kept.
 Tested again in build: 41
 
-B-050 | open | small
+B-050 | fixed | small
 What happens: F3 shows "1.12.2 (1.12/ Eaglercraft 1.12.2)", and the TPS box counts every chunk lookup as a chunk read (R: 175050 a second).
 How to make it happen: open a world, press F3.
 Found in build: 38
 Real cause: old text; the counter was in the wrong place.
 Fix, and commit: new text; only reads from storage count.
-Tested again in build:
+Tested again in build: 42
 
 B-051 | not planned | memory
 What happens: after four crashes of the built-in server in the same page, the tab's memory jumps by 1 to 2 GB and can run out.
@@ -411,4 +411,12 @@ How to make it happen: crash the server on purpose four times without reloading.
 Found in build: 41
 Real cause: the compiler puts the setup of all classes into one function of 976 KB; it runs once for every new server, and after about five times the browser starts optimizing it, which takes gigabytes for that size.
 Fix, and commit: the crash screen says to reload when it happens again; a real fix needs a change in the compiler.
+Tested again in build:
+
+B-052 | open | crash
+What happens: with WebGL 1 (old devices) and Mipmap Levels above 0 the whole world is black (u3 list: "webgl1 crash with mipmaps").
+How to make it happen: take away webgl2 from the page, set Mipmap Levels to 1, open a world.
+Found in build: 42
+Real cause: the block textures' smaller levels are drawn with framebuffers, WebGL 1 can't do that for a texture that isn't complete yet.
+Fix, and commit: without WebGL 2 the smaller levels stay off.
 Tested again in build:

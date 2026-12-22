@@ -508,7 +508,8 @@ public class Minecraft implements IThreadListener {
 		this.textureMapBlocks.setMipmapLevels(this.gameSettings.mipmapLevels);
 		this.renderEngine.loadTickableTexture(TextureMap.LOCATION_BLOCKS_TEXTURE, this.textureMapBlocks);
 		this.renderEngine.bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
-		this.textureMapBlocks.setBlurMipmapDirect(false, this.gameSettings.mipmapLevels > 0);
+		this.textureMapBlocks.setBlurMipmapDirect(false, this.gameSettings.mipmapLevels > 0
+				&& net.lax1dude.eaglercraft.opengl.EaglercraftGPU.checkOpenGLESVersion() >= 300);
 		this.modelManager = new ModelManager(this.textureMapBlocks);
 		this.mcResourceManager.registerReloadListener(this.modelManager);
 		this.blockColors = BlockColors.init();
