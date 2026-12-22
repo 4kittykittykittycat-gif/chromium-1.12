@@ -780,7 +780,8 @@ async function initPlatformInput(inputImports) {
 					+ "color:white;font:bold 22px monospace;text-shadow:2px 2px 0px #3F3F3F;");
 			const span = document.createElement("span");
 			span.setAttribute("style", "background-color:rgba(0,0,0,0.6);padding:8px 14px;");
-			span.innerText = "Click to continue";
+			span.innerText = (typeof canvasElement.requestPointerLock === "function") ? "Click to continue"
+					: "This browser can't lock the mouse, so you can't look around. Try Chrome, Edge or Firefox.";
 			clickToContinue.appendChild(span);
 			parentElement.appendChild(clickToContinue);
 		}, 900);

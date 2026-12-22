@@ -292,3 +292,11 @@ Found in build: 23
 Real cause: fixed widths.
 Fix, and commit: shorter texts and narrower lists in small windows.
 Tested again in build:
+
+B-037 | open | mouse
+What happens: in a browser that can't lock the mouse "Click to continue" stays for ever.
+How to make it happen: delete Element.prototype.requestPointerLock before the page starts, open a world.
+Found in build: 23
+Real cause: the same text was used for "refused" and "not possible".
+Fix, and commit: a text that says so and names browsers that work.
+Tested again in build:
