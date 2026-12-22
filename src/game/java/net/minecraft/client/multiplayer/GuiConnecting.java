@@ -51,6 +51,8 @@ import net.minecraft.util.text.TextComponentString;
  * 
  */
 public class GuiConnecting extends GuiScreen {
+
+	private static final String NO_ANSWER = "The server didn't answer.\n\nIt may be offline, on a version that 1.12.2 can't join,\nor the address may be wrong.";
 	private static final Logger logger = LogManager.getLogger();
 	private IWebSocketClient webSocket;
 	private NetworkManager networkManager;
@@ -190,7 +192,7 @@ public class GuiConnecting extends GuiScreen {
 								mc.getSession().reset();
 								mc.displayGuiScreen(
 										new GuiDisconnected(previousGuiScreen, "connect.failed", new TextComponentString(
-												"Handshake Failure\n\nAre you sure this is an eagler 1.12 server?")));
+												NO_ANSWER)));
 							}
 							webSocket.close();
 							return;
@@ -212,7 +214,7 @@ public class GuiConnecting extends GuiScreen {
 									mc.displayGuiScreen(GuiDisconnected.createRateLimitKick(previousGuiScreen));
 								} else {
 									mc.displayGuiScreen(new GuiDisconnected(previousGuiScreen, "connect.failed",
-											new TextComponentString("Connection Refused")));
+											new TextComponentString(NO_ANSWER)));
 								}
 							}
 						}
@@ -225,19 +227,20 @@ public class GuiConnecting extends GuiScreen {
 									mc.displayGuiScreen(GuiDisconnected.createRateLimitKick(previousGuiScreen));
 								} else {
 									mc.displayGuiScreen(new GuiDisconnected(previousGuiScreen, "connect.failed",
-											new TextComponentString("Connection Refused")));
+											new TextComponentString(NO_ANSWER)));
 								}
 							}
 						}
 					}
 				}
 			}
-			if (timer > 200) {
+			// a typed address is tried as wss, ws and Java, that alone can take 6 seconds
+			if (timer > 500) {
 				if (webSocket != null) {
 					webSocket.close();
 				}
 				mc.displayGuiScreen(new GuiDisconnected(previousGuiScreen, "connect.failed",
-						new TextComponentString("Handshake timed out")));
+						new TextComponentString(NO_ANSWER)));
 			}
 		}
 	}

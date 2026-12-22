@@ -236,3 +236,27 @@ Found in build: 16
 Real cause: never made in u2, the original uses a post-processing shader.
 Fix, and commit: GlowOutline draws it with two off-screen pictures.
 Tested again in build: 18 (mobs, TNT, the player, a red team)
+
+B-030 | open | can't join
+What happens: a Java server with its own port, typed without java://, is joined on port 25565 instead.
+How to make it happen: Direct Connect, host:25570.
+Found in build: 18
+Real cause: wispcraft.js kept only the host name when it fell back to Java.
+Fix, and commit: it keeps the port.
+Tested again in build:
+
+B-031 | open | can't join
+What happens: when a Java server stops or the connection breaks, the game goes on as if nothing happened, for ever.
+How to make it happen: join a server, stop the server.
+Found in build: 18
+Real cause: wispcraft.js stopped reading without telling the game.
+Fix, and commit: it closes the game's side too.
+Tested again in build:
+
+B-032 | open | small
+What happens: joining an offline server or one on another version says "Handshake timed out", "Connection Refused" or "Are you sure this is an eagler 1.12 server?".
+How to make it happen: Direct Connect to a closed port.
+Found in build: 18
+Real cause: the messages are meant for Eaglercraft servers.
+Fix, and commit: one clear message; a kick text from the server (such as "Outdated client") is shown as it is.
+Tested again in build:
