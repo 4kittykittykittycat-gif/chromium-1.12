@@ -357,10 +357,10 @@ Real cause: the connection object is used for every world, and its "already disc
 Fix, and commit: the mark is taken off when a world is opened.
 Tested again in build: 33
 
-B-045 | open | keyboard
+B-045 | fixed | keyboard
 What happens: when only the window's focus is lost and the mouse stays locked, a held key stays down and the player keeps walking.
 How to make it happen: hold W, send the page a blur event. A normal tab switch also drops the mouse lock and was fine.
 Found in build: 33
 Real cause: the browser sends no "key up" to a page without focus, and only the list of key states was cleared, not the movement keys.
 Fix, and commit: every held key is let go when the focus is lost.
-Tested again in build:
+Tested again in build: 34

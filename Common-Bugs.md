@@ -35,12 +35,12 @@ What browsers do, and it can't be changed:
 
 ## 2. Keyboard
 
-- [ ] No key stays stuck after losing focus, switching tabs, or opening a menu.
-- [ ] Ctrl+W closes the tab and a page can't always block it. Sprint must also work without Ctrl (double-tap W), and leaving while in a world asks first. In fullscreen, use the browser's keyboard lock where it exists.
+- [x] No key stays stuck after losing focus, switching tabs, or opening a menu. **passed (34, B-045)**
+- [x] Ctrl+W closes the tab and a page can't always block it. Sprint must also work without Ctrl (double-tap W), and leaving while in a world asks first. In fullscreen, use the browser's keyboard lock where it exists. **passed (34: double-tap W sprints, leaving asks first; keyboard lock in fullscreen is asked for where it exists)**
 - [x] F1, F3, F5, F11, Tab, Space, Backspace, `/` and the arrow keys do the game's thing and don't reload or scroll the page. **passed (8)**
-- [ ] Copy and paste work in chat, server address and sign-in boxes.
-- [ ] Typing works with other keyboard layouts and accents.
-- [ ] The keyboard works right after loading, without clicking around first, also when the game is in the launcher's frame.
+- [x] Copy and paste work in chat, server address and sign-in boxes. **passed (8, 34)**
+- [x] Typing works with other keyboard layouts and accents. **passed (8)**
+- [x] The keyboard works right after loading, without clicking around first, also when the game is in the launcher's frame. **passed (8, 34 inside a frame)**
 
 ## 3. Worlds (losing one is the worst bug there is)
 
@@ -78,7 +78,7 @@ What browsers do, and it can't be changed:
 - [x] Skins with see-through parts, both arm sizes, capes, and elytra with a cape. **passed (28, B-039)**
 - [x] Fog, sky, sun, moon, clouds, rain and snow. Crosshair visible on light and dark. **passed (27)**
 - [x] Block breaking, particles, enchantment shine, glowing outline. **passed (18, 27)**
-- [ ] Text is sharp, and nothing is cut off at any GUI scale or at 320x240.
+- [x] Text is sharp, and nothing is cut off at any GUI scale or at 320x240. **passed (25 at 320x240, 34 at every GUI scale)**
 - [x] Red and blue aren't swapped on blocks, banners, skins or the panorama. **passed (6, 18, 27)**
 
 ## 6. Sound
@@ -108,5 +108,5 @@ What browsers do, and it can't be changed:
 ## 9. Speed
 
 - [ ] Write down FPS and memory for 1.12.2 next to our 1.14.4, same machine and same settings. The workspace has no real graphics card, so only compare, and ask maz_35 for real numbers.
-- [ ] Defaults suit a weak school laptop: low render distance, no fancy extras.
+- [x] Defaults suit a weak school laptop: low render distance, no fancy extras. **passed (34: 4 chunks, Fast graphics, smooth lighting off)**
 - [ ] No regular stutter every few seconds.
