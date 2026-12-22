@@ -413,10 +413,10 @@ Real cause: the compiler puts the setup of all classes into one function of 976 
 Fix, and commit: the crash screen says to reload when it happens again; a real fix needs a change in the compiler.
 Tested again in build:
 
-B-052 | open | crash
+B-052 | fixed | crash
 What happens: with WebGL 1 (old devices) and Mipmap Levels above 0 the whole world is black (u3 list: "webgl1 crash with mipmaps").
 How to make it happen: take away webgl2 from the page, set Mipmap Levels to 1, open a world.
 Found in build: 42
 Real cause: the block textures' smaller levels are drawn with framebuffers, WebGL 1 can't do that for a texture that isn't complete yet.
 Fix, and commit: without WebGL 2 the smaller levels stay off.
-Tested again in build:
+Tested again in build: 43

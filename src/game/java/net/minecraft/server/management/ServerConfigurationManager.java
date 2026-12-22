@@ -141,7 +141,7 @@ public abstract class ServerConfigurationManager {
 		chatcomponenttranslation.getStyle().setColor(TextFormatting.YELLOW);
 		this.sendChatMsg(chatcomponenttranslation);
 		if (playerIn.canCommandSenderUseCommand(2, "give")) {
-			TextComponentTranslation shaderF4Msg = new TextComponentTranslation("[EaglercraftX] ");
+			TextComponentTranslation shaderF4Msg = new TextComponentTranslation("[Eaglercraft Online] ");
 			shaderF4Msg.getStyle().setColor(TextFormatting.GOLD);
 			TextComponentTranslation shaderF4Msg2 = new TextComponentTranslation("command.skull.tip");
 			shaderF4Msg2.getStyle().setColor(TextFormatting.AQUA);
