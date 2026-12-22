@@ -357,7 +357,21 @@ public abstract class MinecraftServer implements ICommandSender {
 
 		if (this.tickCounter % 900 == 0) {
 			this.playerList.saveAllPlayerData();
-			this.saveAllWorlds(true);
+			for (WorldServer worldserver : this.worldServers) {
+				if (worldserver != null) {
+					try {
+						worldserver.autosave();
+					} catch (MinecraftException minecraftexception) {
+						LOG.warn(minecraftexception.getMessage());
+					}
+				}
+			}
+		}
+
+		for (WorldServer worldserver : this.worldServers) {
+			if (worldserver != null) {
+				worldserver.getChunkProvider().continueAutosave(10000000L);
+			}
 		}
 
 		this.tickTimeArray[this.tickCounter % 100] = EagRuntime.nanoTime() - i;

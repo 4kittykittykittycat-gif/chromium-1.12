@@ -875,6 +875,22 @@ public class WorldServer extends World implements IThreadListener {
 		}
 	}
 
+	/** The regular autosave: level.dat now, the chunks a few every tick */
+	public void autosave() throws MinecraftException {
+		ChunkProviderServer chunkproviderserver = this.getChunkProvider();
+
+		if (chunkproviderserver.canSave()) {
+			this.saveLevel();
+			chunkproviderserver.startAutosave();
+
+			for (Chunk chunk : chunkproviderserver.getLoadedChunks()) {
+				if (chunk != null && !this.playerChunkMap.contains(chunk.xPosition, chunk.zPosition)) {
+					chunkproviderserver.unload(chunk);
+				}
+			}
+		}
+	}
+
 	/**
 	 * saves chunk data - currently only called during execution of the Save All
 	 * command

@@ -428,3 +428,11 @@ Found in build: 43 (1.8.8 and 1.14.4 have the same lines)
 Real cause: the game waited only 20 ms for the browser's next frame and then drew without it. The browser keeps every frame it couldn't show yet; 1560 full pictures were found in memory.
 Fix, and commit: with VSync the game waits for the browser (up to a second, hiding the tab ends the wait); without VSync it is never more than 10 frames ahead.
 Tested again in build:
+
+B-054 | open | lost world
+What happens: the world server stops for up to 5 seconds at every autosave, longer the more you travel; it keeps every chunk ever visited in memory; closing the tab during that autosave can bring back an old copy of a chunk (u3 list: "chunk reset bug").
+How to make it happen: travel for 15 minutes, look at the console: "Can't keep up! ... Running 5339ms behind" every 50 seconds.
+Found in build: 43
+Real cause: unloaded chunks were never taken off a second list, and the autosave writes everything on that list, old copies before newer ones, all in one tick.
+Fix, and commit: there is only one list now; the autosave and the unloading store a few chunks per tick; a chunk that can't be stored stays loaded.
+Tested again in build:

@@ -2,7 +2,7 @@ package net.minecraft.world.gen;
 
 import com.carrotsearch.hppc.LongObjectHashMap;
 import com.carrotsearch.hppc.LongObjectMap;
-import com.google.common.collect.Lists;
+import com.carrotsearch.hppc.cursors.ObjectCursor;
 import com.google.common.collect.Sets;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Set;
 import javax.annotation.Nullable;
 
+import net.lax1dude.eaglercraft.EagRuntime;
 import net.lax1dude.eaglercraft.HString;
 import net.lax1dude.eaglercraft.sp.server.EaglerMinecraftServer;
 import net.minecraft.crash.CrashReport;
@@ -36,7 +37,8 @@ public class ChunkProviderServer implements IChunkProvider {
 	private final IChunkGenerator chunkGenerator;
 	private final IChunkLoader chunkLoader;
 	private final LongObjectMap<Chunk> id2ChunkMap = new LongObjectHashMap<Chunk>();
-	private final List<Chunk> id2ChunkListing = new ArrayList<Chunk>();
+	/** Chunks the autosave still has to store, a few every tick */
+	private final Set<Chunk> autosaveQueue = Sets.<Chunk>newLinkedHashSet();
 	private final WorldServer worldObj;
 
 	public ChunkProviderServer(WorldServer worldObjIn, IChunkLoader chunkLoaderIn, IChunkGenerator chunkGeneratorIn) {
@@ -46,7 +48,19 @@ public class ChunkProviderServer implements IChunkProvider {
 	}
 
 	public Collection<Chunk> getLoadedChunks() {
-		return Lists.<Chunk>newArrayList(this.id2ChunkListing);
+		return this.copyLoadedChunks();
+	}
+
+	/**
+	 * The map is the only list of loaded chunks. There was a second one that unloaded chunks were never taken off: they
+	 * stayed in memory and every autosave wrote all of them again, old copies before newer ones.
+	 */
+	private List<Chunk> copyLoadedChunks() {
+		List<Chunk> list = new ArrayList<Chunk>(this.id2ChunkMap.size());
+		for (ObjectCursor<Chunk> cursor : this.id2ChunkMap.values()) {
+			list.add(cursor.value);
+		}
+		return list;
 	}
 
 	/**
@@ -63,7 +77,7 @@ public class ChunkProviderServer implements IChunkProvider {
 	 * marks all chunks for unload, ignoring those near the spawn
 	 */
 	public void unloadAllChunks() {
-		Iterator<Chunk> objectiterator = this.id2ChunkListing.iterator();
+		Iterator<Chunk> objectiterator = this.copyLoadedChunks().iterator();
 
 		while (objectiterator.hasNext()) {
 			Chunk chunk = (Chunk) objectiterator.next();
@@ -92,7 +106,6 @@ public class ChunkProviderServer implements IChunkProvider {
 			
 			if (chunk != null) {
 				this.id2ChunkMap.put(ChunkPos.asLong(x, z), chunk);
-				this.id2ChunkListing.add(chunk);
 				chunk.onChunkLoad();
 				chunk.populateChunk(this, this.chunkGenerator);
 			}
@@ -121,7 +134,6 @@ public class ChunkProviderServer implements IChunkProvider {
 			}
 
 			this.id2ChunkMap.put(i, chunk);
-			this.id2ChunkListing.add(chunk);
 			chunk.onChunkLoad();
 			chunk.populateChunk(this, this.chunkGenerator);
 		}
@@ -173,7 +185,7 @@ public class ChunkProviderServer implements IChunkProvider {
 
 	public boolean saveChunks(boolean p_186027_1_) {
 		int i = 0;
-		List<Chunk> list = Lists.newArrayList(this.id2ChunkListing);
+		List<Chunk> list = this.copyLoadedChunks();
 
 		for (int j = 0; j < list.size(); ++j) {
 			Chunk chunk = list.get(j);
@@ -203,25 +215,63 @@ public class ChunkProviderServer implements IChunkProvider {
 		this.chunkLoader.saveExtraData();
 	}
 
+	/** Everything that changed since the last autosave gets stored during the next seconds */
+	public void startAutosave() {
+		for (Chunk chunk : this.copyLoadedChunks()) {
+			if (chunk.needsSaving(true)) {
+				this.autosaveQueue.add(chunk);
+			}
+		}
+	}
+
+	/** Stores queued chunks until the time is up. All at once would stop the world for seconds. */
+	public void continueAutosave(long maxNanos) {
+		if (this.autosaveQueue.isEmpty()) {
+			return;
+		}
+		if (!this.canSave()) {
+			this.autosaveQueue.clear();
+			return;
+		}
+		long start = EagRuntime.nanoTime();
+		Iterator<Chunk> iterator = this.autosaveQueue.iterator();
+		do {
+			Chunk chunk = iterator.next();
+			iterator.remove();
+			// an unloaded chunk was stored when it was unloaded
+			if (this.id2ChunkMap.get(ChunkPos.asLong(chunk.xPosition, chunk.zPosition)) == chunk
+					&& chunk.needsSaving(true)) {
+				this.saveChunkExtraData(chunk);
+				chunk.setModified(!this.saveChunkData(chunk));
+			}
+		} while (iterator.hasNext() && EagRuntime.nanoTime() - start < maxNanos);
+	}
+
 	/**
-	 * Unloads chunks that are marked to be unloaded. This is not guaranteed to
-	 * unload every such chunk.
+	 * Unloads chunks that are marked to be unloaded, for a part of the tick; many waiting chunks get more time.
 	 */
 	public boolean unloadQueuedChunks() {
 		if (!this.worldObj.disableLevelSaving) {
 			if (!this.droppedChunksSet.isEmpty()) {
+				long maxNanos = this.droppedChunksSet.size() > 500 ? 100000000L : 20000000L;
+				long start = EagRuntime.nanoTime();
 				Iterator<Long> iterator = this.droppedChunksSet.iterator();
 
-				for (int i = 0; i < 100 && iterator.hasNext(); iterator.remove()) {
+				while (iterator.hasNext() && EagRuntime.nanoTime() - start < maxNanos) {
 					Long olong = iterator.next();
+					iterator.remove();
 					Chunk chunk = (Chunk) this.id2ChunkMap.get(olong);
 
 					if (chunk != null && chunk.unloaded) {
-						chunk.onChunkUnload();
-						this.saveChunkData(chunk);
+						if (!this.saveChunkData(chunk)) {
+							// the storage is full: keep it, it is the only copy
+							chunk.unloaded = false;
+							chunk.setModified(true);
+							break;
+						}
 						this.saveChunkExtraData(chunk);
+						chunk.onChunkUnload();
 						this.id2ChunkMap.remove(olong);
-						++i;
 					}
 				}
 			}
