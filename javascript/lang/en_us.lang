@@ -3803,9 +3803,9 @@ eaglercraft.singleplayer.backup.clearPlayerData.tooltip=Clears the inventories o
 eaglercraft.singleplayer.backup.clearPlayerData.warning1=Are you sure you want to delete all player data?
 eaglercraft.singleplayer.backup.clearPlayerData.warning2=All players in '%s' will lose their inventories (besides %s)
 
-eaglercraft.singleplayer.ramdiskdetected.title=Worker Issues Detected
-eaglercraft.singleplayer.ramdiskdetected.text0=Running in "RAMDisk mode", worlds cannot be saved!
-eaglercraft.singleplayer.ramdiskdetected.text1=Single thread mode may solve this issue
+eaglercraft.singleplayer.ramdiskdetected.title=Your worlds won't be kept
+eaglercraft.singleplayer.ramdiskdetected.text0=This browser blocks storage, so worlds are lost when you close the tab.
+eaglercraft.singleplayer.ramdiskdetected.text1=Leave the private window, or allow site data for this page.
 eaglercraft.singleplayer.ramdiskdetected.continue=Continue
 eaglercraft.singleplayer.ramdiskdetected.singleThreadCont=Single Thread Mode
 
