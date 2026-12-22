@@ -131,6 +131,7 @@ public abstract class ServerConfigurationManager {
 				.sendPacket(new SPacketServerDifficulty(worldinfo.getDifficulty(), worldinfo.isDifficultyLocked()));
 		nethandlerplayserver.sendPacket(new SPacketPlayerAbilities(playerIn.capabilities));
 		nethandlerplayserver.sendPacket(new SPacketHeldItemChange(playerIn.inventory.currentItem));
+		this.updatePermissionLevel(playerIn); // the player's game needs it for command blocks and F3 + N
 		playerIn.getStatFile().markAllDirty();
 		playerIn.func_192037_E().func_192826_c(playerIn);
 		this.sendScoreboard((ServerScoreboard) worldserver.getScoreboard(), playerIn);

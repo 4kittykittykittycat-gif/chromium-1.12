@@ -969,6 +969,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 					GlStateManager.depthMask(true);
 					GlStateManager.enableDepth();
 					GlStateManager.disableBlend();
+					GlStateManager.enableAlpha(); // screens count on it: the book was drawn on a black square
 				}
 			} else {
 				GlStateManager.viewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);

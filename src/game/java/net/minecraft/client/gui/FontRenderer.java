@@ -722,6 +722,9 @@ public class FontRenderer implements IResourceManagerReloadListener {
 	 */
 	public void drawSplitString(String str, int x, int y, int wrapWidth, int textColor) {
 		this.resetStyles();
+		if ((textColor & -67108864) == 0) {
+			textColor |= -16777216; // no alpha given means solid, as in drawString
+		}
 		this.textColor = textColor;
 		str = this.trimStringNewline(str);
 		this.renderSplitString(str, x, y, wrapWidth, false);

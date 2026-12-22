@@ -84,3 +84,19 @@ Real cause: the game went on without drawing.
 Fix, and commit: the world is saved and a screen says so, as 1.8.8 does. Crash screens got "Copy bug report".
 Tested again in build:
 ```
+
+B-011 | open | visual
+What happens: the text in a book can't be seen, and the book has a black square around it.
+How to make it happen: /give a book and quill, use it, type.
+Found in build: 4
+Real cause: split text was drawn with a colour that has no alpha; and alpha testing was still off after the HUD picture was drawn.
+Fix, and commit: FontRenderer.drawSplitString adds the alpha; EntityRenderer turns alpha testing on again.
+Tested again in build:
+
+B-012 | open | input
+What happens: right-clicking a command block does nothing in your own world with cheats on.
+How to make it happen: creative, place a command block, right-click it.
+Found in build: 4
+Real cause: the client was never told its permission level when joining.
+Fix, and commit: ServerConfigurationManager sends it on join, as the original does.
+Tested again in build:
