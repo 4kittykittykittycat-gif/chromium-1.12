@@ -29,13 +29,13 @@ public class RenderLlamaSpit extends Render<EntityLlamaSpit> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		this.field_191334_f.render(entity, partialTicks, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 

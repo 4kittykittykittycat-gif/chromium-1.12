@@ -28,13 +28,13 @@ public class RenderLeashKnot extends Render<EntityLeashKnot> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		this.leashKnotModel.render(entity, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F);
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 

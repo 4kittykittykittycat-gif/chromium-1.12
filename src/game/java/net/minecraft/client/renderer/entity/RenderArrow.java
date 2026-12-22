@@ -54,7 +54,7 @@ public abstract class RenderArrow<T extends EntityArrow> extends Render<T> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		EaglercraftGPU.glNormal3f(0.05625F, 0.0F, 0.0F);
@@ -84,7 +84,7 @@ public abstract class RenderArrow<T extends EntityArrow> extends Render<T> {
 		}
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 

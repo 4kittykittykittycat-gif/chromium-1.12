@@ -35,13 +35,13 @@ public class RenderSnowball<T extends Entity> extends Render<T> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		this.itemRenderer.renderItem(this.getStackToRender(entity), ItemCameraTransforms.TransformType.GROUND);
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 

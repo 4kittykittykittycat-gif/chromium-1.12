@@ -33,7 +33,7 @@ public class RenderEnderCrystal extends Render<EntityEnderCrystal> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		if (entity.shouldShowBottom()) {
@@ -43,7 +43,7 @@ public class RenderEnderCrystal extends Render<EntityEnderCrystal> {
 		}
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 

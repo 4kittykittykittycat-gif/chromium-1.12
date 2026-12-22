@@ -225,6 +225,7 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 	}
 
 	public void renderEntityOutlineFramebuffer() {
+		eaglercraftonline.GlowOutline.renderOutline(this.mc);
 	}
 
 	protected boolean isRenderEntityOutlines() {
@@ -588,6 +589,11 @@ public class RenderGlobal implements IWorldEventListener, IResourceManagerReload
 					Entity entity3 = list2.get(i3);
 					this.renderManager.renderMultipass(entity3, partialTicks);
 				}
+			}
+
+			if (!list1.isEmpty()) {
+				eaglercraftonline.GlowOutline.renderShapes(this.mc, this.renderManager, list1, partialTicks);
+				this.mc.entityRenderer.enableLightmap();
 			}
 
 			RenderHelper.enableStandardItemLighting();

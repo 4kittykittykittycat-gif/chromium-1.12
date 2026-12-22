@@ -129,7 +129,7 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
 			if (this.renderOutlines) {
 				boolean flag1 = this.setScoreTeamColor(entity);
 				GlStateManager.enableColorMaterial();
-				// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+				eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 
 				if (!this.renderMarker) {
 					this.renderModel(entity, f6, f5, f8, f2, f7, f4);
@@ -139,7 +139,7 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
 					this.renderLayers(entity, f6, f5, partialTicks, f8, f2, f7, f4);
 				}
 
-				// GlStateManager.disableOutlineMode();
+				eaglercraftonline.GlowOutline.end();
 				GlStateManager.disableColorMaterial();
 
 				if (flag1) {

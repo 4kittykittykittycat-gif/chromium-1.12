@@ -228,3 +228,11 @@ Found in build: 16
 Real cause: 20 of the 115 hand-written data numbers were not the ones of 1.12.2, and two keys with the same number didn't count as equal, so the client missed every change.
 Fix, and commit: all numbers checked against the class order; DataParameter compares by number.
 Tested again in build:
+
+B-029 | open | visual
+What happens: glowing entities have no outline.
+How to make it happen: /summon cow ~ ~ ~4 {NoAI:1,Glowing:1}
+Found in build: 16
+Real cause: never made in u2, the original uses a post-processing shader.
+Fix, and commit: GlowOutline draws it with two off-screen pictures.
+Tested again in build:

@@ -912,6 +912,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				long j = EagRuntime.nanoTime() - nanoTime;
 				long k = Math.max((long) (1000000000 / i / 4) - j, 0L);
 				this.renderWorld(partialTicks, EagRuntime.nanoTime() + k);
+				this.mc.renderGlobal.renderEntityOutlineFramebuffer();
 
 				if (this.mc.isSingleplayer() && this.timeWorldIcon < Minecraft.getSystemTime() - 1000L) {
 					this.timeWorldIcon = Minecraft.getSystemTime();

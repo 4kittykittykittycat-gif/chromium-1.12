@@ -41,7 +41,7 @@ public class RenderFallingBlock extends Render<EntityFallingBlock> {
 
 					if (this.renderOutlines) {
 						GlStateManager.enableColorMaterial();
-						// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+						eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 					}
 
 					bufferbuilder.begin(7, DefaultVertexFormats.BLOCK);
@@ -56,7 +56,7 @@ public class RenderFallingBlock extends Render<EntityFallingBlock> {
 					tessellator.draw();
 
 					if (this.renderOutlines) {
-						// GlStateManager.disableOutlineMode();
+						eaglercraftonline.GlowOutline.end();
 						GlStateManager.disableColorMaterial();
 					}
 

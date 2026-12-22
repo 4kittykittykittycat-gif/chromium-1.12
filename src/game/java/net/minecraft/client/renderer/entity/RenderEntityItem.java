@@ -108,7 +108,7 @@ public class RenderEntityItem extends Render<EntityItem> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		for (int k = 0; k < j; ++k) {
@@ -142,7 +142,7 @@ public class RenderEntityItem extends Render<EntityItem> {
 		}
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 

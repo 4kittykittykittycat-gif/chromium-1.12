@@ -85,7 +85,7 @@ public class RenderMinecart<T extends EntityMinecart> extends Render<T> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		IBlockState iblockstate = entity.getDisplayTile();
@@ -107,7 +107,7 @@ public class RenderMinecart<T extends EntityMinecart> extends Render<T> {
 		GlStateManager.popMatrix();
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 

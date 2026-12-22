@@ -34,14 +34,14 @@ public class RenderPainting extends Render<EntityPainting> {
 
 		if (this.renderOutlines) {
 			GlStateManager.enableColorMaterial();
-			// GlStateManager.enableOutlineMode(this.getTeamColor(entity));
+			eaglercraftonline.GlowOutline.begin(this.getTeamColor(entity));
 		}
 
 		this.renderPainting(entity, entitypainting$enumart.sizeX, entitypainting$enumart.sizeY,
 				entitypainting$enumart.offsetX, entitypainting$enumart.offsetY);
 
 		if (this.renderOutlines) {
-			// GlStateManager.disableOutlineMode();
+			eaglercraftonline.GlowOutline.end();
 			GlStateManager.disableColorMaterial();
 		}
 
