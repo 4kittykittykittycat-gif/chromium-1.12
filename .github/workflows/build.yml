@@ -32,7 +32,8 @@ jobs:
           free -h
       - name: Stack trace reader of this TeaVM version
         run: |
-          ./gradlew --console=plain -q wasm_gc_teavm:compileJava || true
+          # the library server sometimes says 'too many requests': wait and try again
+          for i in 1 2 3 4 5; do ./gradlew --console=plain -q wasm_gc_teavm:compileJava && break; sleep $((i*45)); done
           for j in $(find ~/.gradle/caches/modules-2 -name '*.jar' | grep -i teavm); do
             for f in $(unzip -Z1 "$j" | grep -i 'deobfuscator.*\.wasm$'); do
               echo "$j: $f"; unzip -p "$j" "$f" > wasm_gc_teavm/javascript/classes.wasm-deobfuscator.wasm

@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   compile:
+    # [html] pushes compile in the other workflow
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[html]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -21,4 +23,4 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
       - name: Compile
-        run: ./gradlew --console=plain wasm_gc_teavm:compileJava
+        run: for i in 1 2 3; do ./gradlew --console=plain wasm_gc_teavm:compileJava && exit 0; sleep $((i*60)); done; exit 1
