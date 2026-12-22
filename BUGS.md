@@ -380,3 +380,11 @@ Found in build: 37
 Real cause: the old text, and no check before the loader starts.
 Fix, and commit: a check that also runs in very old browsers, and one text that says which browser versions work.
 Tested again in build: 38
+
+B-048 | open | can't join
+What happens: a debug world never opens, it stays on "Connecting" (u3 list: "Fixed debug worlds not loading").
+How to make it happen: Create New World, More World Options, hold Shift and click World Type until Debug Mode, create.
+Found in build: 38
+Real cause: the world type's name has 22 letters, the join and respawn messages allowed 16. Java doesn't pack these messages in singleplayer.
+Fix, and commit: up to 32 letters.
+Tested again in build:

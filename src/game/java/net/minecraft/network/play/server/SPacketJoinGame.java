@@ -45,7 +45,7 @@ public class SPacketJoinGame implements Packet<INetHandlerPlayClient> {
 		this.dimension = buf.readInt();
 		this.difficulty = EnumDifficulty.getDifficultyEnum(buf.readUnsignedByte());
 		this.maxPlayers = buf.readUnsignedByte();
-		this.worldType = WorldType.parseWorldType(buf.readStringFromBuffer(16));
+		this.worldType = WorldType.parseWorldType(buf.readStringFromBuffer(32));
 
 		if (this.worldType == null) {
 			this.worldType = WorldType.DEFAULT;
