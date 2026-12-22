@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 
+import org.json.JSONObject;
 import net.lax1dude.eaglercraft.internal.vfs2.VFile2;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.play.server.SPacketAdvancementInfo;
@@ -23,10 +24,6 @@ import org.apache.logging.log4j.Logger;
 
 public class PlayerAdvancements {
 	private static final Logger field_192753_a = LogManager.getLogger();
-//    private static final TypeToken<Map<ResourceLocation, AdvancementProgress>> field_192755_c = new TypeToken<Map<ResourceLocation, AdvancementProgress>>()
-//    {
-//    };
-	private static final Map<ResourceLocation, AdvancementProgress> field_192755_c = new HashMap<ResourceLocation, AdvancementProgress>();
 	private final MinecraftServer field_192756_d;
 	private final VFile2 field_192757_e;
 	private final Map<Advancement, AdvancementProgress> field_192758_f = Maps
@@ -98,70 +95,63 @@ public class PlayerAdvancements {
 	}
 
 	private void func_192740_f() {
-		// TODO: Add this back in later (PlayerAdvancements.java)
-//    	if(this.field_192757_e.exists()) {
-//    	
-//    		try
-//    		{
-//    			String s = IOUtils.inputStreamToString(this.field_192757_e.getInputStream(), StandardCharsets.UTF_8);
-//    			Map<ResourceLocation, AdvancementProgress> map = (Map)JSONUtils.func_193840_a(field_192754_b, s, field_192755_c.getType());
-//
-//    			if (map == null)
-//    			{
-//    				throw new JSONException("Found null for advancements");
-//    			}
-//
-//    			Stream<Entry<ResourceLocation, AdvancementProgress>> stream = map.entrySet().stream().sorted(Comparator.comparing(Entry::getValue));
-//
-//    			for (Entry<ResourceLocation, AdvancementProgress> entry : stream.collect(Collectors.toList()))
-//    			{
-//    				Advancement advancement = this.field_192756_d.func_191949_aK().func_192778_a(entry.getKey());
-//
-//    				if (advancement == null)
-//    				{
-//    					field_192753_a.warn("Ignored advancement '" + entry.getKey() + "' in progress file " + this.field_192757_e + " - it doesn't exist anymore?");
-//    				}
-//    				else
-//    				{
-//    					this.func_192743_a(advancement, entry.getValue());
-//    				}
-//    			}
-//    		}
-//    		catch (JSONException jsonparseexception)
-//    		{
-//    			field_192753_a.error("Couldn't parse player advancements in " + this.field_192757_e, (Throwable)jsonparseexception);
-//    		}
-//    		catch (Exception ioexception)
-//    		{
-//    			field_192753_a.error("Couldn't access player advancements in " + this.field_192757_e, (Throwable)ioexception);
-//    		}
-//
-//    		this.func_192748_e();
-//    		this.func_192752_d();
-//    		this.func_192751_c();
-//    	}
-	}
+		// Eaglercraft Online: the u2 source had this commented out, so nothing was kept and nothing was ever earned
+		if (this.field_192757_e.exists()) {
+			try {
+				JSONObject json = new JSONObject(this.field_192757_e.getAllChars());
+				List<Entry<ResourceLocation, AdvancementProgress>> list = Lists.newArrayList();
 
-	public void func_192749_b() {
-		Map<ResourceLocation, AdvancementProgress> map = Maps.<ResourceLocation, AdvancementProgress>newHashMap();
+				for (String key : json.keySet()) {
+					JSONObject entry = json.optJSONObject(key);
 
-		for (Entry<Advancement, AdvancementProgress> entry : this.field_192758_f.entrySet()) {
-			AdvancementProgress advancementprogress = entry.getValue();
+					// "DataVersion" is a number
+					if (entry != null) {
+						list.add(new java.util.AbstractMap.SimpleEntry<>(new ResourceLocation(key),
+								AdvancementProgress.eaglercraftOnline$read(entry)));
+					}
+				}
 
-			if (advancementprogress.func_192108_b()) {
-				map.put(((Advancement) entry.getKey()).func_192067_g(), advancementprogress);
+				list.sort((a, b) -> a.getValue().compareTo(b.getValue()));
+
+				for (Entry<ResourceLocation, AdvancementProgress> entry : list) {
+					Advancement advancement = this.field_192756_d.func_191949_aK().func_192778_a(entry.getKey());
+
+					if (advancement == null) {
+						field_192753_a.warn("Ignored advancement '" + entry.getKey() + "' in progress file "
+								+ this.field_192757_e + " - it doesn't exist anymore?");
+					} else {
+						this.func_192743_a(advancement, entry.getValue());
+					}
+				}
+			} catch (Exception exception) {
+				field_192753_a.error("Couldn't read player advancements in " + this.field_192757_e,
+						(Throwable) exception);
 			}
 		}
 
-		// TODO: Add this back in later (PlayerAdvancements.java)
-//        try
-//        {
-//        	this.field_192757_e.setAllChars(field_192754_b.toJson(map));
-//        }
-//        catch (Exception ioexception)
-//        {
-//            field_192753_a.error("Couldn't save player advancements to " + this.field_192757_e, (Throwable)ioexception);
-//        }
+		this.func_192748_e();
+		this.func_192752_d();
+		this.func_192751_c();
+	}
+
+	public void func_192749_b() {
+		try {
+			JSONObject json = new JSONObject();
+
+			for (Entry<Advancement, AdvancementProgress> entry : this.field_192758_f.entrySet()) {
+				AdvancementProgress advancementprogress = entry.getValue();
+
+				if (advancementprogress.func_192108_b()) {
+					json.put(((Advancement) entry.getKey()).func_192067_g().toString(),
+							advancementprogress.eaglercraftOnline$write());
+				}
+			}
+
+			json.put("DataVersion", 1343);
+			this.field_192757_e.setAllChars(json.toString());
+		} catch (Exception exception) {
+			field_192753_a.error("Couldn't save player advancements to " + this.field_192757_e, (Throwable) exception);
+		}
 	}
 
 	public boolean func_192750_a(Advancement p_192750_1_, String p_192750_2_) {

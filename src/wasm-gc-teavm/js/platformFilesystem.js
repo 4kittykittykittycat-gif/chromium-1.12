@@ -153,11 +153,15 @@ eagruntimeImpl.platformFilesystem["eaglerRead"] = new WebAssembly.Suspending(eag
 function eaglerWriteImpl(database, pathName, arr) {
 	return new Promise(function(resolve) {
 		const tx = database.transaction("filesystem", "readwrite");
-		const r = tx.objectStore("filesystem").put(writeDBRow(pathName, arr));
-		r.addEventListener("success", function() {
+		tx.objectStore("filesystem").put(writeDBRow(pathName, arr));
+		// only "complete" means it is stored: a full disk shows up after the request succeeded
+		tx.addEventListener("complete", function() {
 			resolve(true);
 		});
-		r.addEventListener("error", function() {
+		tx.addEventListener("error", function() {
+			resolve(false);
+		});
+		tx.addEventListener("abort", function() {
 			resolve(false);
 		});
 	});
@@ -262,6 +266,8 @@ function eaglerIterateImpl(database, pathName, recursive) {
 		const tx = database.transaction("filesystem", "readonly");
 		const r = tx.objectStore("filesystem").openCursor();
 		const b = pathName.length === 0;
+		// the folder itself, not every folder whose name starts the same way
+		if(!b && !pathName.endsWith("/")) pathName += "/";
 		const pc = recursive ? -1 : countSlashes(pathName);
 		r.addEventListener("success", function() {
 			const c = r.result;

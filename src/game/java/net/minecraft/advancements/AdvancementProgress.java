@@ -105,6 +105,45 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
 				+ Arrays.deepToString(this.field_192111_b) + '}';
 	}
 
+	/** The same layout as the original's files */
+	JSONObject eaglercraftOnline$write() {
+		JSONObject criteria = new JSONObject();
+
+		for (Entry<String, CriterionProgress> entry : this.field_192110_a.entrySet()) {
+			if (entry.getValue().func_192151_a()) {
+				criteria.put(entry.getKey(), entry.getValue().func_192148_e());
+			}
+		}
+
+		JSONObject json = new JSONObject();
+		json.put("criteria", criteria);
+		json.put("done", this.func_192105_a());
+		return json;
+	}
+
+	static AdvancementProgress eaglercraftOnline$read(JSONObject json) {
+		AdvancementProgress progress = new AdvancementProgress();
+		JSONObject criteria = json.optJSONObject("criteria");
+
+		if (criteria != null) {
+			for (String key : criteria.keySet()) {
+				CriterionProgress criterion;
+
+				try {
+					criterion = CriterionProgress.func_192152_a(progress, criteria.getString(key));
+				} catch (RuntimeException ex) {
+					// earned, only the date can't be read
+					criterion = new CriterionProgress(progress);
+					criterion.func_192153_b();
+				}
+
+				progress.field_192110_a.put(key, criterion);
+			}
+		}
+
+		return progress;
+	}
+
 	public void func_192104_a(PacketBuffer p_192104_1_) {
 		p_192104_1_.writeVarIntToBuffer(this.field_192110_a.size());
 

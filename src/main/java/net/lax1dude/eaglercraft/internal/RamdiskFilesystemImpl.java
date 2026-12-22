@@ -117,7 +117,7 @@ public class RamdiskFilesystemImpl implements IEaglerFilesystem {
 		} else {
 			boolean b = pathName.length() == 0;
 			for (String key : filesystemMap.keySet()) {
-				if (b || key.startsWith(pathName)) {
+				if (b || key.startsWith(pathName.endsWith("/") ? pathName : pathName + "/")) {
 					itr.next(key);
 				}
 			}

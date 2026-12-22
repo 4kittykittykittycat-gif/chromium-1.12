@@ -180,3 +180,27 @@ Found in build: 11
 Real cause: the browser's zip reader answers 0 bytes at the end of a damaged file and the loops waited for more; the pack import closed the zip after a file with no size.
 Fix, and commit: SafeZipInputStream, used by both imports.
 Tested again in build:
+
+B-023 | open | worlds
+What happens: deleting a world also deletes every world whose folder name starts the same way ("New World" also takes "New World 2").
+How to make it happen: make "w" and "w2", delete "w", open "w2".
+Found in build: 11 (from the source)
+Real cause: the page's folder listing compared only the start of the path, without the slash. For the same reason listing one folder without its subfolders gave nothing (vanilla export had no data and playerdata).
+Fix, and commit: the slash is added in the page script and the in-memory storage. Our 1.8.8 and 1.14.4 have the same code.
+Tested again in build:
+
+B-024 | open | small
+What happens: no advancement can be earned, none are kept, and recipes don't unlock from them.
+How to make it happen: get a crafting table, open Advancements.
+Found in build: 11
+Real cause: loading and saving were commented out in u2, together with the part that starts listening.
+Fix, and commit: PlayerAdvancements reads and writes the original's file layout and starts the listeners.
+Tested again in build:
+
+B-025 | open | worlds
+What happens: with a full disk a failed save counts as saved.
+How to make it happen: fill the browser's storage.
+Found in build: 11 (from the source)
+Real cause: the page script answered before the browser had really stored the file.
+Fix, and commit: it waits for the browser's "complete".
+Tested again in build:
