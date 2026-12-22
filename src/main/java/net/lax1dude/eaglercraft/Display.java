@@ -115,6 +115,12 @@ public class Display {
 		return blocked;
 	}
 
+	public static void checkContextLost() {
+		if (PlatformInput.contextLost()) {
+			throw new net.lax1dude.eaglercraft.internal.ContextLostError();
+		}
+	}
+
 	public static boolean contextLost() {
 		return PlatformInput.contextLost();
 	}

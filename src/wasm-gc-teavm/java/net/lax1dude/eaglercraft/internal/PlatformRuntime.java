@@ -384,6 +384,13 @@ public class PlatformRuntime {
 		return false;
 	}
 
+	public static void showContextLostScreen(String crashDump) {
+		showContextLostScreen0(BetterJSStringConverter.stringToJS(crashDump));
+	}
+
+	@Import(module = "platformRuntime", name = "showContextLostScreen")
+	private static native void showContextLostScreen0(JSString crashDump);
+
 	public static void writeCrashReport(String crashDump) {
 		writeCrashReport0(BetterJSStringConverter.stringToJS(crashDump));
 	}

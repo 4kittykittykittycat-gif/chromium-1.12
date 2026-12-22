@@ -328,7 +328,7 @@ function initializePlatfApplication(applicationImports) {
 	/** @type {HTMLElement} */
 	var loggerMessageContainer = null;
 	/** @type {string} */
-	const loggerLocalStorageKey = runtimeOpts.localStorageNamespace + "showDebugConsole";
+	const loggerLocalStorageKey = runtimeOpts.localStorageNamespace + ".showDebugConsole";
 	/** @type {string} */
 	const loggerWinUnloadEvent = runtimeOpts.fixDebugConsoleUnloadListener ? "beforeunload" : "unload";
 
@@ -365,10 +365,10 @@ function initializePlatfApplication(applicationImports) {
 		showDebugConsole0();
 	}
 
-	function showDebugConsole() {
+	showDebugConsole = function() {
 		debugConsoleLocalStorageSet(true);
 		showDebugConsole0();
-	}
+	};
 
 	function showDebugConsole0() {
 		if(!loggerWindow) {

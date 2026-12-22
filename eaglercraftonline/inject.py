@@ -9,7 +9,7 @@ names = ["eaglercraft-online-net.js", "wispcraft.js"]
 html = open(html_path, encoding="utf-8").read()
 if "__eaglercraftOnlineNet" in html:
     sys.exit(0)
-tags = ""
+tags = '<script type="text/javascript">window.__eaglercraftOnlineBuild = "%s";</script>\n' % (sys.argv[2] if len(sys.argv) > 2 else "local build")
 for n in names:
     js = open(os.path.join(here, n), encoding="utf-8").read()
     js = re.sub(r"</(script)", r"<\\/\1", js, flags=re.I)

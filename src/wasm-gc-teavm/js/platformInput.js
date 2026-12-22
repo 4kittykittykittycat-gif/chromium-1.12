@@ -81,9 +81,16 @@ async function initPlatformInput(inputImports) {
 	var pointerLockSupported = false;
 	var pointerLockFlag = false;
 	var pointerLockWaiting = false;
-	var mouseUngrabTimer = 0;
-	var mouseGrabTimer = 0;
-	var mouseUngrabTimeout = -1;
+	// Eaglercraft Online: what the game wants (menus want the cursor), raw mouse input, spike filter
+	var wantGrab = false;
+	var unadjustedOK = true;
+	var lockedAt = 0;
+	// the lock was refused: ask again while the last click or key press still counts, then wait for a click
+	var lastGesture = -100000;
+	var lockRetryTimeout = -1;
+	/** @type {HTMLElement|null} */
+	var clickToContinue = null;
+	var clickToContinueTimeout = -1;
 
 	var fullscreenSupported = false;
 	var fullscreenQuery = null;
@@ -118,7 +125,8 @@ async function initPlatformInput(inputImports) {
 		blur: null,
 		pointerlock: null,
 		pointerlockerr: null,
-		fullscreenChange: null
+		fullscreenChange: null,
+		visibilitychange: null
 	};
 
 	touchKeyboardOpenZone = document.createElement("div");
@@ -230,7 +238,8 @@ async function initPlatformInput(inputImports) {
 	canvasElement.addEventListener("mousedown", /** @type {function(Event)} */ (currentEventListeners.mousedown = function(/** MouseEvent */ evt) {
 		evt.preventDefault();
 		evt.stopPropagation();
-		if(pointerLockSupported && pointerLockFlag && document.pointerLockElement !== canvasElement) {
+		lastGesture = performance.now();
+		if(pointerLockSupported && pointerLockFlag && wantGrab && document.pointerLockElement !== canvasElement) {
 			mouseSetGrabbed(1);
 			return;
 		}
@@ -253,6 +262,16 @@ async function initPlatformInput(inputImports) {
 		});
 	}));
 
+	// Browsers sometimes report one huge jump right after the lock is taken (the camera snaps): drop those
+	function spikeFilter(v) {
+		v = +v || 0;
+		// the game wants the mouse but doesn't have it (yet): the camera stands still
+		if(pointerLockSupported && wantGrab && document.pointerLockElement !== canvasElement) return 0;
+		if((performance.now() - lockedAt) < 250 && (v > 300 || v < -300)) return 0;
+		// raw counts with unadjusted movement (1 count = 1 pixel, like Java); otherwise CSS px -> device px
+		return unadjustedOK ? v : v * (window.devicePixelRatio || 1);
+	}
+
 	canvasElement.addEventListener("mousemove", /** @type {function(Event)} */ (currentEventListeners.mousemove = function(/** MouseEvent */ evt) {
 		evt.preventDefault();
 		evt.stopPropagation();
@@ -260,8 +279,8 @@ async function initPlatformInput(inputImports) {
 			"eventType": EVENT_MOUSE_MOVE,
 			"posX": evt.offsetX,
 			"posY": evt.offsetY,
-			"movementX": evt.movementX,
-			"movementY": evt.movementY
+			"movementX": spikeFilter(evt.movementX),
+			"movementY": spikeFilter(evt.movementY)
 		});
 	}));
 
@@ -332,13 +351,14 @@ async function initPlatformInput(inputImports) {
 		});
 	}));
 
-	canvasElement.addEventListener("wheel", /** @type {function(Event)} */ (currentEventListeners.wheel = function(/** WheelEvent */ evt) {
+	document.addEventListener("wheel", /** @type {function(Event)} */ (currentEventListeners.wheel = function(/** WheelEvent */ evt) {
+		if(!pointerLockFlag && evt.target !== canvasElement) return;
 		evt.preventDefault();
 		evt.stopPropagation();
 		pushEvent(EVENT_TYPE_INPUT, EVENT_INPUT_MOUSE, {
 			"eventType": EVENT_MOUSE_WHEEL,
-			"posX": evt.offsetX,
-			"posY": evt.offsetY,
+			"posX": pointerLockFlag ? 0 : evt.offsetX,
+			"posY": pointerLockFlag ? 0 : evt.offsetY,
 			"wheel": evt.deltaY
 		});
 	}));
@@ -349,6 +369,11 @@ async function initPlatformInput(inputImports) {
 
 	window.addEventListener("focus", currentEventListeners.focus = function(/** Event */ evt) {
 		pushEvent(EVENT_TYPE_INPUT, EVENT_INPUT_FOCUS, null);
+	});
+
+	document.addEventListener("visibilitychange", currentEventListeners.visibilitychange = function(/** Event */ evt) {
+		if (handleVisibilityChange)
+			handleVisibilityChange();
 	});
 
 	/**
@@ -370,6 +395,7 @@ async function initPlatformInput(inputImports) {
 	}
 
 	window.addEventListener("keydown", /** @type {function(Event)} */ (currentEventListeners.keydown = function(/** KeyboardEvent */ evt) {
+		lastGesture = performance.now();
 		if(!integratedServerCrashPanelShowing) {
 			evt.preventDefault();
 			evt.stopPropagation();
@@ -410,19 +436,25 @@ async function initPlatformInput(inputImports) {
 
 	if(pointerLockSupported) {
 		document.addEventListener("pointerlockchange", /** @type {function(Event)} */ (currentEventListeners.pointerlock = function(evt) {
-			window.setTimeout(function() {
-				const grab = (document.pointerLockElement === canvasElement);
-				if(!grab) {
-					if(pointerLockFlag) {
-						mouseUngrabTimer = performance.now() | 0;
-					}
-				}
-				pointerLockFlag = grab;
-			}, 60);
 			pointerLockWaiting = false;
+			const grab = (document.pointerLockElement === canvasElement);
+			if(grab && !wantGrab) {
+				// the lock arrived after a menu opened (common in fullscreen): give the cursor back right away
+				try { document.exitPointerLock(); }catch(ex) {}
+				pointerLockFlag = false;
+				return;
+			}
+			if(grab) {
+				lockedAt = performance.now();
+				hideClickToContinue();
+			}
+			window.setTimeout(function() {
+				const grab2 = (document.pointerLockElement === canvasElement);
+				pointerLockFlag = grab2 && wantGrab;
+			}, 60);
 		}));
 		document.addEventListener("pointerlockerror", /** @type {function(Event)} */ (currentEventListeners.pointerlockerr = function(evt) {
-			pointerLockWaiting = false;
+			lockRefused();
 		}));
 	}else {
 		eagError("Pointer lock is not supported on this browser");
@@ -559,6 +591,37 @@ async function initPlatformInput(inputImports) {
 		}
 	};
 
+	/** @type {Worker|null|undefined} */
+	var sleepWorker = undefined;
+	/** @type {function()|null} */
+	var sleepDone = null;
+
+	/**
+	 * Waiting while the tab is hidden. Browsers slow a hidden page's own timers down to one a second and later one a
+	 * minute, long enough for a server (also the player's own world) to kick; a worker's timers keep going.
+	 * @param {number} ms
+	 * @return {Promise}
+	 */
+	function hiddenSleep(ms) {
+		if(sleepWorker === undefined) {
+			try {
+				sleepWorker = new Worker(URL.createObjectURL(new Blob(["onmessage=function(e){setTimeout(function(){postMessage(0)},e.data)}"], { "type": "text/javascript" })));
+				sleepWorker.onmessage = function() {
+					const f = sleepDone;
+					sleepDone = null;
+					if(f) f();
+				};
+			}catch(ex) {
+				sleepWorker = null;
+			}
+		}
+		if(!sleepWorker) return sleepPromise(ms);
+		return new Promise(function(resolve) {
+			sleepDone = resolve;
+			sleepWorker.postMessage(ms);
+		});
+	}
+
 	function sleepPromise(ms) {
 		return new Promise(function(resolve) {
 			setTimeout(resolve, ms);
@@ -617,15 +680,19 @@ async function initPlatformInput(inputImports) {
 	/**
 	 * @param {number} fpsLimit
 	 * @param {number} vsync
+	 * @param {number} finish
 	 * @return {Promise}
 	 */
-	function updatePlatformAndSleepImpl(fpsLimit, vsync) {
+	function updatePlatformAndSleepImpl(fpsLimit, vsync, finish) {
 		reportWindowSize();
 		if((typeof document.visibilityState !== "string") || (document.visibilityState === "visible")) {
 			if(vsyncSupport && vsync) {
 				manualSyncTimer = 0;
 				return asyncRequestAnimationFrame();
 			}else {
+				if(finish) {
+					webglContext.finish();
+				}
 				if(fpsLimit <= 0) {
 					manualSyncTimer = 0;
 					return swapDelayImpl();
@@ -635,7 +702,7 @@ async function initPlatformInput(inputImports) {
 			}
 		}else {
 			manualSyncTimer = 0;
-			return sleepPromise(50);
+			return hiddenSleep(50);
 		}
 	}
 
@@ -648,39 +715,100 @@ async function initPlatformInput(inputImports) {
 		return vsyncSupport;
 	}
 
+	function isLocked() {
+		return document.pointerLockElement === canvasElement;
+	}
+
+	/**
+	 * Raw mouse movement (no OS acceleration or smoothing), like Minecraft Java; a plain lock if that isn't supported.
+	 */
+	function requestLock() {
+		pointerLockWaiting = true;
+		try {
+			const p = unadjustedOK ? canvasElement.requestPointerLock({ "unadjustedMovement": true }) : canvasElement.requestPointerLock();
+			if(p && typeof p.catch === "function") {
+				p.catch(function(err) {
+					if(unadjustedOK && err && err.name === "NotSupportedError") {
+						unadjustedOK = false;
+						if(wantGrab && !isLocked()) requestLock();
+					}else {
+						lockRefused();
+					}
+				});
+			}
+		}catch(ex) {
+			if(unadjustedOK) {
+				unadjustedOK = false;
+				requestLock();
+			}else {
+				lockRefused();
+			}
+		}
+	}
+
+	/**
+	 * Chrome refuses a new lock for a bit over a second after Escape. The click that asked for it counts for five
+	 * seconds, so ask again a few times in that time; after that only a new click helps.
+	 */
+	function lockRefused() {
+		pointerLockWaiting = false;
+		if(!wantGrab || isLocked() || lockRetryTimeout !== -1) return;
+		if(performance.now() - lastGesture > 4500) return;
+		lockRetryTimeout = window.setTimeout(function() {
+			lockRetryTimeout = -1;
+			if(wantGrab && !isLocked()) requestLock();
+		}, 350);
+	}
+
+	function hideClickToContinue() {
+		if(clickToContinueTimeout !== -1) window.clearTimeout(clickToContinueTimeout);
+		clickToContinueTimeout = -1;
+		if(clickToContinue) {
+			clickToContinue.remove();
+			clickToContinue = null;
+		}
+	}
+
+	function showClickToContinueLater() {
+		hideClickToContinue();
+		clickToContinueTimeout = window.setTimeout(function() {
+			clickToContinueTimeout = -1;
+			if(!wantGrab || isLocked()) return;
+			clickToContinue = /** @type {HTMLElement} */ (document.createElement("div"));
+			clickToContinue.classList.add("_eaglercraftX_click_to_continue");
+			clickToContinue.setAttribute("style", "position:absolute;left:0px;right:0px;top:38%;z-index:20;pointer-events:none;text-align:center;"
+					+ "color:white;font:bold 22px monospace;text-shadow:2px 2px 0px #3F3F3F;");
+			const span = document.createElement("span");
+			span.setAttribute("style", "background-color:rgba(0,0,0,0.6);padding:8px 14px;");
+			span.innerText = "Click to continue";
+			clickToContinue.appendChild(span);
+			parentElement.appendChild(clickToContinue);
+		}, 900);
+	}
+
 	/**
 	 * @param {number} grab
 	 */
 	function mouseSetGrabbed(grab) {
+		wantGrab = !!grab;
 		if(!pointerLockSupported) return;
 		pointerLockFlag = !!grab;
-		const t = performance.now() | 0;
-		mouseGrabTimer = t;
+		if(lockRetryTimeout !== -1) window.clearTimeout(lockRetryTimeout);
+		lockRetryTimeout = -1;
 		if(grab) {
-			pointerLockWaiting = true;
-			try {
-				canvasElement.requestPointerLock();
-			}catch(ex) {
-			}
-			if(mouseUngrabTimeout !== -1) window.clearTimeout(mouseUngrabTimeout);
-			mouseUngrabTimeout = -1;
-			if(t - mouseUngrabTimer < 3000) {
-				mouseUngrabTimeout = window.setTimeout(function() {
-					try {
-						canvasElement.requestPointerLock();
-					}catch(ex) {
-					}
-				}, 3100 - (t - mouseUngrabTimer));
+			if(!isLocked()) {
+				requestLock();
+				showClickToContinueLater();
 			}
 		}else {
-			if(mouseUngrabTimeout !== -1) window.clearTimeout(mouseUngrabTimeout);
-			mouseUngrabTimeout = -1;
-			if(!pointerLockWaiting) {
-				try {
-					document.exitPointerLock();
-				}catch(ex) {
-				}
+			hideClickToContinue();
+			pointerLockWaiting = false;
+			// always release (even while a lock request is pending) so menus always show the cursor
+			try {
+				if(isLocked()) document.exitPointerLock();
+			}catch(ex) {
 			}
+			try { canvasElement.style.cursor = "default"; }catch(ex) {}
 		}
 	};
 
@@ -697,7 +825,8 @@ async function initPlatformInput(inputImports) {
 	 * @return {boolean}
 	 */
 	inputImports["isMouseGrabbed"] = function() {
-		return pointerLockFlag;
+		// a browser without mouse lock still plays (the cursor stays free)
+		return pointerLockSupported ? pointerLockFlag : wantGrab;
 	};
 
 	/**
@@ -1123,7 +1252,7 @@ async function initPlatformInput(inputImports) {
 				currentEventListeners.touchKeyboardOpenZone_touchmove = null;
 			}
 			if(currentEventListeners.wheel) {
-				canvasElement.removeEventListener("wheel", /** @type {function(Event)} */ (currentEventListeners.wheel));
+				document.removeEventListener("wheel", /** @type {function(Event)} */ (currentEventListeners.wheel));
 				currentEventListeners.wheel = null;
 			}
 			if(currentEventListeners.focus) {
@@ -1133,6 +1262,10 @@ async function initPlatformInput(inputImports) {
 			if(currentEventListeners.blur) {
 				window.removeEventListener("blur", /** @type {function(Event)} */ (currentEventListeners.blur));
 				currentEventListeners.blur = null;
+			}
+			if(currentEventListeners.visibilitychange) {
+				document.removeEventListener("visibilitychange", currentEventListeners.visibilitychange);
+				currentEventListeners.visibilitychange = null;
 			}
 			if(currentEventListeners.pointerlock) {
 				document.removeEventListener("pointerlockchange", /** @type {function(Event)} */ (currentEventListeners.pointerlock));

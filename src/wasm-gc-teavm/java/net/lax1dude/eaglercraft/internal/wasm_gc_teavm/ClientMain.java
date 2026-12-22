@@ -80,6 +80,9 @@ public class ClientMain {
 
 			try {
 				Main.appMain();
+			}catch(net.lax1dude.eaglercraft.internal.ContextLostError t) {
+				systemErr.println("ClientMain: [ERROR] webgl context lost!");
+				PlatformRuntime.showContextLostScreen(EagRuntime.getStackTrace(t));
 			}catch(Throwable t) {
 				systemErr.println("ClientMain: [ERROR] unhandled exception caused main thread to exit");
 				EagRuntime.debugPrintStackTraceToSTDERR(t);

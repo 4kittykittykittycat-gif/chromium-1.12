@@ -47,7 +47,7 @@ public class ServerListEntryNormal implements GuiListExtended.IGuiListEntry {
 			} else if (k1 == 1) {
 				this.mc.fontRendererObj.drawString(
 						this.server.hideAddress ? I18n.format("selectServer.hiddenAddress", new Object[0])
-								: this.server.serverIP,
+								: (this.server.serverIP.startsWith("java://") ? this.server.serverIP.substring(7) : this.server.serverIP),
 								p_192634_2_ + 32 + 3, p_192634_3_ + 12 + this.mc.fontRendererObj.FONT_HEIGHT * k1 + k1, 0x444444);
 			}
 		}

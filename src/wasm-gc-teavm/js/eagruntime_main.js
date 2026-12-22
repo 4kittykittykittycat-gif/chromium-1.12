@@ -86,6 +86,8 @@ var heapI32Array = null;
 var heapU32Array = null;
 /** @type {Float32Array} */
 var heapF32Array = null;
+/** @type {function(Int8Array,Uint8Array,Int16Array,Uint16Array,Int32Array,Uint32Array,Float32Array)|null} */
+var heapResizeHandler = null;
 /** @type {boolean} */
 var isLikelyMobileBrowser = false;
 /** @type {function(string, !ArrayBuffer)|null} */
@@ -98,9 +100,33 @@ var isCrashed = false;
 const crashReportStrings = [];
 /** @type {function()|null} */
 var removeEventHandlers = null;
+/** @type {function()|null} */
+var keepAliveCallback = null;
+/** @type {function()|null} */
+var showDebugConsole = null;
+/** @type {function()|null} */
+var resetSettings = function() {
+	function clear(keys) {
+		for(let i = 0; i < keys.length; ++i) {
+			try { window.localStorage.removeItem(runtimeOpts.localStorageNamespace + "." + keys[i]); }catch(ex) {}
+		}
+	}
+	let y = false;
+	if(window.confirm("Do you want to reset client settings? Your worlds stay.")) {
+		clear(["g", "p"]);
+		y = true;
+	}
+	if(window.confirm("Do you want to reset your server list?")) {
+		clear(["s"]);
+		y = true;
+	}
+	if(y) window.alert("Settings reset. Reload the page to play.");
+};
+/** @type {function()|null} */
+var handleVisibilityChange = null;
 
 const runtimeOpts = {
-	localStorageNamespace: "_eaglercraftX",
+	localStorageNamespace: "_eaglercraft_1.12",
 	openDebugConsoleOnLaunch: false,
 	fixDebugConsoleUnloadListener: false,
 	forceWebViewSupport: false,
@@ -460,6 +486,13 @@ function handleMemoryResized(mem) {
 	heapU32Array = new Uint32Array(heapArrayBuffer);
 	heapI32Array = new Int32Array(heapArrayBuffer);
 	heapF32Array = new Float32Array(heapArrayBuffer);
+	callHeapViewCallback();
+}
+
+function callHeapViewCallback() {
+	if (heapResizeHandler) {
+		heapResizeHandler(heapI8Array, heapU8Array, heapI16Array, heapU16Array, heapI32Array, heapU32Array, heapF32Array);
+	}
 }
 
 const EVENT_TYPE_INPUT = 0;
@@ -521,6 +554,118 @@ function deobfuscateStack(stack) {
 	return stackFrames;
 }
 
+/** The last crash report shown, as "Copy bug report" gives it. */
+var lastBugReport = "";
+
+/**
+ * Takes out what a bug report shouldn't carry: sign-in tokens, realm codes and server addresses.
+ * @param {string} s
+ * @return {string}
+ */
+function cleanBugReport(s) {
+	return s.replace(/[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{8,}/g, "<token>")
+		.replace(/\b[0-9a-fA-F]{40,}\b/g, "<token>")
+		.replace(/\b(?:wss?|java):\/\/[^\s"'<>)]+/gi, "<server>")
+		.replace(/\b[a-z0-9]+\.eaglerhost\.xyz(?::\d+)?/gi, "<realm>")
+		.replace(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}(?::\d+)?\b/g, "<server>")
+		.replace(/(https?:\/\/[^\s"'<>?#)]+)[?#][^\s"'<>)]*/gi, "$1");
+}
+
+/**
+ * @return {string}
+ */
+function gameBuild() {
+	return "Eaglercraft Online 1.12.2 " + (window["__eaglercraftOnlineBuild"] || "(unknown build)");
+}
+
+/**
+ * Keeps the last few reports in this browser only; they are never sent anywhere.
+ * @param {string} report
+ */
+function keepBugReport(report) {
+	lastBugReport = report;
+	try {
+		const key = runtimeOpts.localStorageNamespace + ".crashes";
+		var list = [];
+		try { list = JSON.parse(window.localStorage.getItem(key) || "[]"); }catch(ex) {}
+		if(!Array.isArray(list)) list = [];
+		list.unshift(report.substring(0, 12000));
+		window.localStorage.setItem(key, JSON.stringify(list.slice(0, 3)));
+	}catch(ex) {
+	}
+}
+
+/** The mouse is free on an error screen, whatever the game was doing. */
+function freeMouse() {
+	try {
+		if(document.pointerLockElement) document.exitPointerLock();
+		if(document.body) document.body.style.cursor = "default";
+		if(canvasElement) canvasElement.style.cursor = "default";
+	}catch(ex) {
+	}
+}
+
+/**
+ * @return {HTMLElement}
+ */
+function createToolButtons() {
+	const buttonCopy = /** @type {HTMLButtonElement} */ (document.createElement("button"));
+	buttonCopy.innerText = "Copy bug report";
+	buttonCopy.addEventListener("click", function(/** Event */ evt) {
+		const done = function() { buttonCopy.innerText = "Copied"; };
+		const old = function() {
+			const area = /** @type {HTMLTextAreaElement} */ (document.createElement("textarea"));
+			area.value = lastBugReport;
+			document.body.appendChild(area);
+			area.select();
+			try { if(document.execCommand("copy")) done(); }catch(ex) {}
+			area.remove();
+		};
+		if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastBugReport).then(done, old);
+		else old();
+	});
+	const buttonReload = /** @type {HTMLButtonElement} */ (document.createElement("button"));
+	buttonReload.setAttribute("style", "margin-left:10px;");
+	buttonReload.innerText = "Reload the game";
+	buttonReload.addEventListener("click", function(/** Event */ evt) {
+		window.location.reload();
+	});
+	const buttonResetSettings = /** @type {HTMLButtonElement} */ (document.createElement("button"));
+	buttonResetSettings.setAttribute("style", "margin-left:10px;");
+	buttonResetSettings.innerText = "Reset Settings";
+	buttonResetSettings.addEventListener("click", function(/** Event */ evt) {
+		if (resetSettings) {
+			resetSettings();
+		} else {
+			window.alert("Local storage has not been initialized yet");
+		}
+	});
+	const buttonOpenConsole = /** @type {HTMLButtonElement} */ (document.createElement("button"));
+	buttonOpenConsole.setAttribute("style", "margin-left:10px;");
+	buttonOpenConsole.innerText = "Open Debug Console";
+	buttonOpenConsole.addEventListener("click", function(/** Event */ evt) {
+		if (showDebugConsole) {
+			showDebugConsole();
+		} else {
+			window.alert("Debug console has not been initialized yet");
+		}
+	});
+	const div1 = /** @type {HTMLElement} */ (document.createElement("div"));
+	div1.setAttribute("style", "position:absolute;bottom:5px;right:0px;");
+	div1.appendChild(buttonCopy);
+	div1.appendChild(buttonReload);
+	div1.appendChild(buttonResetSettings);
+	div1.appendChild(buttonOpenConsole);
+	const div2 = /** @type {HTMLElement} */ (document.createElement("div"));
+	div2.setAttribute("style", "position:relative;");
+	div2.appendChild(div1);
+	const div3 = /** @type {HTMLElement} */ (document.createElement("div"));
+	div3.classList.add("_eaglercraftX_crash_tools_element");
+	div3.setAttribute("style", "z-index:101;position:absolute;top:135px;left:10%;right:10%;height:0px;");
+	div3.appendChild(div2);
+	return div3;
+}
+
 function displayUncaughtCrashReport(error) {
 	const stack = error ? deobfuscateStack(error.stack) : null;
 	const crashContent = "Native Browser Exception\n" +
@@ -554,7 +699,7 @@ function displayUncaughtCrashReport(error) {
 function displayCrashReport(crashReport, enablePrint) {
 	eagError("Game crashed!");
 	
-	var strBefore = "Game Crashed! I have fallen and I can't get up!\n\n"
+	var strBefore = "The game crashed\n" + gameBuild() + "\n\n"
 			+ crashReport
 			+ "\n\n";
 	
@@ -566,9 +711,7 @@ function displayCrashReport(crashReport, enablePrint) {
 			+ crashReportStrings[1]
 			+ "\"\n\n"
 			+ addWebGLToCrash()
-			+ "\nwindow.eaglercraftXOpts = "
-			+ JSON.stringify(eaglercraftXOpts)
-			+ "\n\ncurrentTime = "
+			+ "\ncurrentTime = "
 			+ (new Date()).toLocaleString()
 			+ "\n\n"
 			+ addDebugNav("userAgent")
@@ -599,7 +742,7 @@ function displayCrashReport(crashReport, enablePrint) {
 			+ addDebugScreen("colorDepth")
 			+ addDebugScreen("pixelDepth")
 			+ "\n"
-			+ addDebugLocation("href")
+			+ "location = " + (window.location ? window.location.protocol + "//" + window.location.host + window.location.pathname : "null")
 			+ "\n";
 	
 	var strFinal = strBefore + strAfter;
@@ -628,6 +771,10 @@ function displayCrashReport(crashReport, enablePrint) {
 			strFinal += strAfter;
 		}
 		
+		strFinal = cleanBugReport(strFinal);
+		keepBugReport(strFinal);
+		freeMouse();
+		
 		var parentEl = parentElement || rootElement;
 		
 		if(!parentEl) {
@@ -648,6 +795,7 @@ function displayCrashReport(crashReport, enablePrint) {
 		div.classList.add("_eaglercraftX_crash_element");
 		parentEl.appendChild(img);
 		parentEl.appendChild(div);
+		parentEl.appendChild(createToolButtons());
 		div.appendChild(document.createTextNode(strFinal));
 		
 		if(removeEventHandlers) removeEventHandlers();
@@ -683,6 +831,9 @@ function showIncompatibleScreen(msg) {
 	if(!isCrashed) {
 		isCrashed = true;
 		
+		keepBugReport("Compatibility error: " + msg + "\n" + gameBuild() + "\n" + navigator.userAgent);
+		freeMouse();
+		
 		var parentEl = parentElement || rootElement;
 		
 		eagError("Compatibility error: {}", msg);
@@ -700,6 +851,7 @@ function showIncompatibleScreen(msg) {
 		div.classList.add("_eaglercraftX_incompatible_element");
 		parentEl.appendChild(img);
 		parentEl.appendChild(div);
+		parentEl.appendChild(createToolButtons());
 		div.innerHTML = "<h2><svg style=\"vertical-align:middle;margin:0px 16px 8px 8px;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\"><path stroke=\"#000000\" stroke-width=\"3\" stroke-linecap=\"square\" d=\"M1.5 8.5v34h45v-28m-3-3h-10v-3m-3-3h-10m15 6h-18v-3m-3-3h-10\"/><path stroke=\"#000000\" stroke-width=\"2\" stroke-linecap=\"square\" d=\"M12 21h0m0 4h0m4 0h0m0-4h0m-2 2h0m20-2h0m0 4h0m4 0h0m0-4h0m-2 2h0\"/><path stroke=\"#000000\" stroke-width=\"2\" stroke-linecap=\"square\" d=\"M20 30h0 m2 2h0 m2 2h0 m2 2h0 m2 -2h0 m2 -2h0 m2 -2h0\"/></svg>+ This device is incompatible with Eaglercraft&ensp;:(</h2>"
 					+ "<div style=\"margin-left:40px;\">"
 					+ "<p style=\"font-size:1.2em;\"><b style=\"font-size:1.1em;\">Issue:</b> <span style=\"color:#BB0000;\" id=\"_eaglercraftX_crashReason\"></span><br /></p>"
@@ -750,6 +902,50 @@ function showIncompatibleScreen(msg) {
 		}
 		
 		div.querySelector("#_eaglercraftX_crashWebGL").appendChild(document.createTextNode(webGLRenderer));
+	}
+}
+
+/**
+ * @param {string} msg
+ */
+function showContextLostScreen(msg) {
+	if(!isCrashed) {
+		isCrashed = true;
+		
+		keepBugReport("The browser took the game's 3D context away\n" + gameBuild() + "\n\n" + cleanBugReport(msg));
+		freeMouse();
+		
+		var parentEl = parentElement || rootElement;
+		
+		if(!parentEl) {
+			alert("WebGL context lost!");
+			eagError("WebGL context lost!");
+			return;
+		}
+		
+		const img = document.createElement("img");
+		const div = document.createElement("div");
+		img.setAttribute("style", "z-index:100;position:absolute;top:10px;left:calc(50% - 151px);");
+		img.src = crashURL;
+		div.setAttribute("style", "z-index:100;position:absolute;top:135px;left:10%;right:10%;bottom:50px;background-color:white;border:1px solid #cccccc;overflow-x:hidden;overflow-y:scroll;font:18px sans-serif;padding:40px;");
+		div.classList.add("_eaglercraftX_context_lost_element");
+		parentEl.appendChild(img);
+		parentEl.appendChild(div);
+		parentEl.appendChild(createToolButtons());
+		div.innerHTML = "<h2><svg style=\"vertical-align:middle;margin:0px 16px 8px 8px;\" xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\"><path stroke=\"#000000\" stroke-width=\"3\" stroke-linecap=\"square\" d=\"M1.5 8.5v34h45v-28m-3-3h-10v-3m-3-3h-10m15 6h-18v-3m-3-3h-10\"/><path stroke=\"#000000\" stroke-width=\"2\" stroke-linecap=\"square\" d=\"M12 21h0m0 4h0m4 0h0m0-4h0m-2 2h0m20-2h0m0 4h0m4 0h0m0-4h0m-2 2h0\"/><path stroke=\"#000000\" stroke-width=\"2\" stroke-linecap=\"square\" d=\"M20 30h0 m2 2h0 m2 2h0 m2 2h0 m2 -2h0 m2 -2h0 m2 -2h0\"/></svg> + WebGL context lost!</h2>"
+				+ "<div style=\"margin-left:40px;\">"
+				+ "<p style=\"font-size:1.2em;\">Your browser has forcibly released all of the resources "
+				+ "allocated by the game's 3D rendering context. If you were in a world, it was saved. Reload the "
+				+ "game to go on playing.</p>"
+				+ "<p style=\"font-size:1.2em;\">This is not a bug, it is usually caused by the browser "
+				+ "deciding it no longer has sufficient resources to continue rendering this page. If it "
+				+ "happens again, try closing your other browser tabs and windows.</p>"
+				+ "<p style=\"font-size:1.2em;\">If you're playing with vsync disabled, try enabling vsync "
+				+ "to allow the browser to control the GPU usage more precisely.</p>"
+				+ "<p style=\"overflow-wrap:break-word;white-space:pre-wrap;font:0.75em monospace;margin-top:1.5em;\" id=\"_eaglercraftX_contextLostTrace\"></p>"
+				+ "</div>";
+		
+		div.querySelector("#_eaglercraftX_contextLostTrace").appendChild(document.createTextNode(msg));
 	}
 }
 

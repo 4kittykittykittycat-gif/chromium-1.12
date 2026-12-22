@@ -286,10 +286,12 @@
 		f[0] = type; dv.setUint32(1, stream >>> 0); dv.setUint32(5, data.length); f.set(data, 9);
 		return f;
 	}
+	// the browser's own WebSocket: Wispcraft (loaded after this) puts a wrapper over it that never reports this one open
+	var PageWebSocket = window.WebSocket;
 	function openDirect() {
 		return new Promise(function (resolve) {
 			var ws, t;
-			try { ws = new WebSocket("wss://" + REALMS_HUB + "/realm"); } catch (e) { return resolve(null); }
+			try { ws = new PageWebSocket("wss://" + REALMS_HUB + "/realm"); } catch (e) { return resolve(null); }
 			ws.binaryType = "arraybuffer";
 			t = setTimeout(function () { try { ws.close(); } catch (e) { } resolve(null); }, 5000);
 			ws.onopen = function () { clearTimeout(t); resolve(ws); };

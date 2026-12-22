@@ -176,6 +176,7 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	private int lastMovePacketCounter;
 	private ServerRecipeBookHelper field_194309_H = new ServerRecipeBookHelper();
 	private GameProtocolMessageController eaglerMessageController = null;
+	private boolean hasDisconnected = false;
 
 	public NetHandlerPlayServer(MinecraftServer server, IntegratedServerPlayerNetworkManager networkManagerIn,
 			EntityPlayerMP playerIn) {
@@ -825,6 +826,10 @@ public class NetHandlerPlayServer implements INetHandlerPlayServer, ITickable {
 	 * reason for termination
 	 */
 	public void onDisconnect(ITextComponent reason) {
+		if (this.hasDisconnected) {
+			return; // a kick closes the channel, and the closed channel reports the player gone again
+		}
+		this.hasDisconnected = true;
 		eaglercraftonline.RealmGuard.left(this.playerEntity); // Realms secure mode
 		LOGGER.info("{} lost connection: {}", this.playerEntity.getName(), reason.getUnformattedText());
 		TextComponentTranslation textcomponenttranslation = new TextComponentTranslation("multiplayer.player.left",

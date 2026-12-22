@@ -397,6 +397,8 @@ public class Minecraft implements IThreadListener {
 		this.field_193035_aW = new Tutorial(this);
 	}
 
+	private Error contextLost = null;
+
 	public void run() {
 		this.running = true;
 
@@ -422,6 +424,9 @@ public class Minecraft implements IThreadListener {
 
 				this.displayCrashReport(this.crashReporter);
 			}
+		} catch (net.lax1dude.eaglercraft.internal.ContextLostError lost) {
+			contextLost = lost;
+			throw lost;
 		} catch (MinecraftError var12) {
 			/* sneeze */
 		} catch (ReportedException reportedexception) {
@@ -847,7 +852,7 @@ public class Minecraft implements IThreadListener {
 			}
 		} finally {
 			EagRuntime.destroy();
-			if (!this.hasCrashed) {
+			if (!this.hasCrashed && this.contextLost == null) {
 				EagRuntime.exit();
 			}
 		}
@@ -878,6 +883,7 @@ public class Minecraft implements IThreadListener {
 		long i1 = EagRuntime.nanoTime() - l;
 		this.checkGLError("Pre render");
 		this.mcSoundHandler.setListener(this.player, this.timer.field_194147_b);
+		Display.checkContextLost();
 		if (!Display.contextLost()) {
 			EaglercraftGPU.optimize();
 			_wglBindFramebuffer(0x8D40, null);

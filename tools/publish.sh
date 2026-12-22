@@ -5,7 +5,7 @@ name="Eaglercraft-Online-1.12.2-$(tr -d ' \n\r' < VERSION).html"
 out=$(mktemp -d)
 ls -la wasm_gc_teavm/javascript_dist wasm_gc_teavm/javascript
 html=$(ls wasm_gc_teavm/javascript_dist/*Download.html | head -1)
-python3 eaglercraftonline/inject.py "$html"
+python3 eaglercraftonline/inject.py "$html" "$(tr -d ' \n\r' < VERSION) build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})"
 cp "$html" "$out/$name"
 cd "$out"
 sha256sum "$name" > "$name.sha256"

@@ -569,7 +569,8 @@ public class Style {
 				if (p_serialize_1_.hoverEvent != null) {
 					JSONObject jsonobject2 = new JSONObject();
 					jsonobject2.put("action", p_serialize_1_.hoverEvent.getAction().getCanonicalName());
-					jsonobject2.put("value", p_serialize_1_.hoverEvent.getValue());
+					Object value = JSONTypeProvider.serialize(p_serialize_1_.hoverEvent.getValue());
+					jsonobject2.put("value", value);
 					jsonobject.put("hoverEvent", jsonobject2);
 				}
 
