@@ -364,3 +364,11 @@ Found in build: 33
 Real cause: the browser sends no "key up" to a page without focus, and only the list of key states was cleared, not the movement keys.
 Fix, and commit: every held key is let go when the focus is lost.
 Tested again in build: 34
+
+B-046 | open | sound
+What happens: a hidden tab keeps playing the sounds of a server or realm. Your own world pauses, so it was quiet.
+How to make it happen: join a server, switch to another tab.
+Found in build: 34 (from the source; 1.8.8 and 1.14.4 do the same)
+Real cause: nothing turned the sound down when the tab is hidden.
+Fix, and commit: all sound goes through one volume that is zero while the tab is hidden.
+Tested again in build:

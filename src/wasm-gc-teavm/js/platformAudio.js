@@ -18,6 +18,21 @@ const platfAudioName = "platformAudio";
 
 function setCurrentAudioContext(audioContext, audioImports) {
 
+	// everything the game plays goes through this, so a hidden tab is quiet; the sounds themselves go on and end in time
+	try {
+		const speakers = audioContext.destination;
+		const output = audioContext.createGain();
+		output.connect(speakers);
+		Object.defineProperty(audioContext, "destination", { "value": output });
+		const update = function() {
+			output.gain.value = (document.visibilityState === "hidden") ? 0.0 : 1.0;
+		};
+		document.addEventListener("visibilitychange", update);
+		update();
+	}catch(ex) {
+		eagError("Could not set up the quiet background tab: {}", "" + ex);
+	}
+
 	/**
 	 * @return {AudioContext}
 	 */

@@ -28,7 +28,7 @@ What browsers do, and it can't be changed:
 | M9 | Get kicked, lose the connection, change dimension, or crash while locked | The mouse is free on the next screen **passed (kick and lost connection 19, Nether 6, context lost 5)** |
 | M10 | Refuse the lock | The game says "Click to continue". It doesn't freeze or ask every frame **passed (5)** |
 | M11 | Browser without raw mouse movement, or without any mouse lock | Uses a normal lock, or shows a clear message. No crash at start **passed (25, B-037)** |
-| M12 | Move the mouse slowly, fast, and right after locking | No jumps, right sensitivity, also at 125% and 150% screen scaling |
+| M12 | Move the mouse slowly, fast, and right after locking | No jumps, right sensitivity, also at 125% and 150% screen scaling **passed (6, 34 with simulated scaling; real mouse feel: maz_35)** |
 | M13 | Click, right click, middle click, and scroll while locked | All work, and scrolling moves one slot per notch **passed (6)** |
 
 **How to test it here:** a fake Escape from Playwright may not free the mouse like a real one. So also free it from the page with `document.exitPointerLock()`, and make `requestPointerLock()` fail with a `SecurityError` for 1.3 seconds afterwards, like Chrome does. Run all of the above both ways. How the mouse *feels* needs a real computer, so give maz_35 a list of the 5 things to try.
