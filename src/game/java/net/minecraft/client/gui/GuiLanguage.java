@@ -118,10 +118,10 @@ public class GuiLanguage extends GuiScreen {
 				}
 
 				if (GuiLanguage.this.languageManager.getCurrentLanguage() == null) {
-					Language defaultLanguage = this.languageMap.get("en_US");
+					Language defaultLanguage = this.languageMap.get("en_us");
 					if (defaultLanguage != null) {
 						GuiLanguage.this.languageManager.setCurrentLanguage(defaultLanguage);
-						GuiLanguage.this.game_settings_3.language = "en_US";
+						GuiLanguage.this.game_settings_3.language = "en_us";
 					} else {
 						if (!this.languageMap.isEmpty()) {
 							Language firstLanguage = this.languageMap.values().iterator().next();

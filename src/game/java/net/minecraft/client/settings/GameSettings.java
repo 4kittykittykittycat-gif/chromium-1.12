@@ -812,7 +812,7 @@ public class GameSettings {
 					}
 
 					if ("lang".equals(s1)) {
-						this.language = s2;
+						this.language = s2.toLowerCase(java.util.Locale.ROOT);
 					}
 
 					if ("chatVisibility".equals(s1)) {

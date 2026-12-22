@@ -116,3 +116,11 @@ Found in build: 6 (from the source)
 Real cause: GuiMainMenu.initGui made new ones each time.
 Fix, and commit: MenuPanorama makes them once.
 Tested again in build:
+
+B-015 | open | small
+What happens: choosing another language changes nothing, the game stays English.
+How to make it happen: Options, Language, click any language.
+Found in build: 7
+Real cause: u2 lists 75 languages but only has the English file, and the codes were written as in 1.8 (es_ES, 1.12 uses es_es).
+Fix, and commit: the translations from our 1.8.8, only the lines that are the same in 1.12.2. New 1.12 things stay English.
+Tested again in build:
