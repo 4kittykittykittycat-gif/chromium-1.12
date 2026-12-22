@@ -197,6 +197,12 @@ function immediateContinueImpl() {
  * @return {Promise}
  */
 function swapDelayImpl() {
+	// Go on when the browser has nothing else to do. A message instead gets its turn before the browser's own work, like
+	// giving back the memory of frames that were shown: that never happened, and the page stopped answering.
+	const sched = self["scheduler"];
+	if(sched && (typeof sched["postTask"] === "function")) {
+		return sched["postTask"](function() {}, { "priority": "background" });
+	}
 	if(!runtimeOpts.useDelayOnSwap) {
 		return immediateContinueImpl();
 	}else {
