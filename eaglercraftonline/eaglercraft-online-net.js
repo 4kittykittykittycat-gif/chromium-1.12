@@ -262,6 +262,25 @@
 	window.__eaglercraftOnlineGetKV = function (k) { return get("eaglercraftonline.kv." + k) || ""; };
 	window.__eaglercraftOnlineSetKV = function (kv) { var i = String(kv).indexOf("\t"); if (i > 0) put("eaglercraftonline.kv." + kv.slice(0, i), kv.slice(i + 1)); return "ok"; };
 	window.__eaglercraftOnlineCopy = function (t) { try { navigator.clipboard.writeText(t); return "ok"; } catch (e) { return "no"; } };
+	// one world, one tab: a browser lock that ends by itself when the tab closes
+	var worldLock = null;
+	window.__eaglercraftOnlineWorldUnlock = function () { var w = worldLock; worldLock = null; if (w && w.free) w.free(); return ""; };
+	window.__eaglercraftOnlineWorldLock = function (name) {
+		window.__eaglercraftOnlineWorldUnlock();
+		var w = worldLock = { s: "wait", free: null }, tries = 0;
+		if (!navigator.locks || !navigator.locks.request) { w.s = "ok"; return ""; }
+		(function ask() {
+			navigator.locks.request("eaglercraft-online-1.12.2-world:" + name, { ifAvailable: true }, function (lock) {
+				if (w !== worldLock) return;
+				// the other tab (or this one) may just be closing it: try for two seconds
+				if (!lock) { if (++tries < 10) setTimeout(ask, 200); else w.s = "busy"; return; }
+				w.s = "ok";
+				return new Promise(function (done) { w.free = done; });
+			}).catch(function (e) { if (w.s === "wait") { console.warn("[Eaglercraft Online] no browser locks here", e); w.s = "ok"; } });
+		})();
+		return "";
+	};
+	window.__eaglercraftOnlineWorldLockState = function () { return worldLock ? worldLock.s : "ok"; };
 	window.__eaglercraftOnlineAcctSession = function () { return session.user ? session.user.name : ""; };
 	// sign back in on every start (no sign-out button, same as EaglerRock)
 	var a0 = inLauncher ? null : active();

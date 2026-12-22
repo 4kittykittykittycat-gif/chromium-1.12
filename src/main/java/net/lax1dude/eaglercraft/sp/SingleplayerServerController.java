@@ -222,6 +222,7 @@ public class SingleplayerServerController {
 	}
 
 	public static void runTick() {
+		eaglercraftonline.WorldLock.tick();
 		List<IPCPacketData> pktList = ClientPlatformSingleplayer.recieveAllPacket();
 		if (pktList != null) {
 			IPCPacketData packetData;

@@ -156,3 +156,11 @@ Found in build: 8 (from the source)
 Real cause: the converter reads the first name of an empty list; written files were never removed.
 Fix, and commit: a clear error, and the files of a failed import are removed.
 Tested again in build:
+
+B-020 | open | worlds
+What happens: the same world can be open in two tabs, and both write to it.
+How to make it happen: open a world, open the game in a second tab, open the same world.
+Found in build: 8
+Real cause: nothing checked for it.
+Fix, and commit: the page holds a browser lock for the open world (also for deleting one). The second tab says "World already open".
+Tested again in build:

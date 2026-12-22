@@ -1739,6 +1739,12 @@ public class Minecraft implements IThreadListener {
 	 * Arguments: World foldername, World ingame name, WorldSettings
 	 */
 	public void launchIntegratedServer(String folderName, String worldName, WorldSettings worldSettingsIn) {
+		// Eaglercraft Online: never the same world in two tabs
+		eaglercraftonline.WorldLock.run(new GuiMainMenu(), folderName,
+				() -> this.launchIntegratedServer0(folderName, worldName, worldSettingsIn));
+	}
+
+	private void launchIntegratedServer0(String folderName, String worldName, WorldSettings worldSettingsIn) {
 		this.loadWorld((WorldClient) null);
 		SingleplayerServerController.launchEaglercraftServer(this.mcDataDir, folderName, worldName,
 				Math.max(gameSettings.renderDistanceChunks, 2), worldSettingsIn);

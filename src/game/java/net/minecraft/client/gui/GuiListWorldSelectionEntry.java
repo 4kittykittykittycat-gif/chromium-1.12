@@ -185,6 +185,15 @@ public class GuiListWorldSelectionEntry implements GuiListExtended.IGuiListEntry
 		this.client.displayGuiScreen(new GuiYesNo(new GuiYesNoCallback() {
 			public void confirmClicked(boolean result, int id) {
 				if (result) {
+					eaglercraftonline.WorldLock.run(GuiListWorldSelectionEntry.this.worldSelScreen,
+							GuiListWorldSelectionEntry.this.worldSummary.getFileName(), () -> this.confirmDelete(true));
+					return;
+				}
+				this.confirmDelete(false);
+			}
+
+			private void confirmDelete(boolean result) {
+				if (result) {
 					GuiListWorldSelectionEntry.this.client.displayGuiScreen(new GuiScreenWorking());
 					ISaveFormat isaveformat = GuiListWorldSelectionEntry.this.client.getSaveLoader();
 					isaveformat.flushCache();
