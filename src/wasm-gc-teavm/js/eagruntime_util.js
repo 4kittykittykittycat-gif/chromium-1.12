@@ -231,3 +231,46 @@ class EaglerLinkedQueue {
 	}
 
 }
+
+var pageClosed = false;
+
+/** @type {!Set<function(*)>} */
+const suspendedCalls = new Set();
+
+function pageClosedError() {
+	return new Error("The page was closed");
+}
+
+/**
+ * Chrome keeps every wasm call that is waiting for a promise alive for ever, also after its page is gone, and with it
+ * the whole game. Ending those calls when the page closes gives the memory back when somebody reloads.
+ * @param {!Function} func
+ * @return {!Object}
+ */
+function suspendingImport(func) {
+	return new WebAssembly.Suspending(function(...args) {
+		if(pageClosed) throw pageClosedError();
+		const ret = func(...args);
+		if(!ret || typeof ret.then !== "function") return ret;
+		return new Promise(function(resolve, reject) {
+			suspendedCalls.add(reject);
+			ret.then(function(val) {
+				suspendedCalls.delete(reject);
+				resolve(val);
+			}, function(err) {
+				suspendedCalls.delete(reject);
+				reject(err);
+			});
+		});
+	});
+}
+
+self.addEventListener("pagehide", function(evt) {
+	if(evt.persisted) return;
+	pageClosed = true;
+	const calls = Array.from(suspendedCalls);
+	suspendedCalls.clear();
+	for(let i = 0; i < calls.length; ++i) {
+		calls[i](pageClosedError());
+	}
+});

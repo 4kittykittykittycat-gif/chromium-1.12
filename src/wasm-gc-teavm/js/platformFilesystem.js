@@ -102,7 +102,7 @@ function openDBImpl(filesystemDB) {
 	});
 }
 
-eagruntimeImpl.platformFilesystem["openDB"] = new WebAssembly.Suspending(openDBImpl);
+eagruntimeImpl.platformFilesystem["openDB"] = suspendingImport(openDBImpl);
 
 /**
  * @param {IDBDatabase} database
@@ -122,7 +122,7 @@ function eaglerDeleteImpl(database, pathName) {
 	});
 }
 
-eagruntimeImpl.platformFilesystem["eaglerDelete"] = new WebAssembly.Suspending(eaglerDeleteImpl);
+eagruntimeImpl.platformFilesystem["eaglerDelete"] = suspendingImport(eaglerDeleteImpl);
 
 /**
  * @param {IDBDatabase} database
@@ -142,7 +142,7 @@ function eaglerReadImpl(database, pathName) {
 	});
 }
 
-eagruntimeImpl.platformFilesystem["eaglerRead"] = new WebAssembly.Suspending(eaglerReadImpl);
+eagruntimeImpl.platformFilesystem["eaglerRead"] = suspendingImport(eaglerReadImpl);
 
 /**
  * @param {IDBDatabase} database
@@ -167,7 +167,7 @@ function eaglerWriteImpl(database, pathName, arr) {
 	});
 }
 
-eagruntimeImpl.platformFilesystem["eaglerWrite"] = new WebAssembly.Suspending(eaglerWriteImpl);
+eagruntimeImpl.platformFilesystem["eaglerWrite"] = suspendingImport(eaglerWriteImpl);
 
 /**
  * @param {IDBDatabase} database
@@ -187,7 +187,7 @@ function eaglerExistsImpl(database, pathName) {
 	});
 }
 
-eagruntimeImpl.platformFilesystem["eaglerExists"] = new WebAssembly.Suspending(eaglerExistsImpl);
+eagruntimeImpl.platformFilesystem["eaglerExists"] = suspendingImport(eaglerExistsImpl);
 
 /**
  * @param {IDBDatabase} database
@@ -203,7 +203,7 @@ async function eaglerMoveImpl(database, pathNameOld, pathNameNew) {
 	return await eaglerDeleteImpl(database, pathNameOld);
 }
 
-eagruntimeImpl.platformFilesystem["eaglerMove"] = new WebAssembly.Suspending(eaglerMoveImpl);
+eagruntimeImpl.platformFilesystem["eaglerMove"] = suspendingImport(eaglerMoveImpl);
 
 /**
  * @param {IDBDatabase} database
@@ -216,7 +216,7 @@ async function eaglerCopyImpl(database, pathNameOld, pathNameNew) {
 	return oldData && (await eaglerWriteImpl(database, pathNameNew, oldData));
 }
 
-eagruntimeImpl.platformFilesystem["eaglerCopy"] = new WebAssembly.Suspending(eaglerCopyImpl);
+eagruntimeImpl.platformFilesystem["eaglerCopy"] = suspendingImport(eaglerCopyImpl);
 
 /**
  * @param {IDBDatabase} database
@@ -237,7 +237,7 @@ function eaglerSizeImpl(database, pathName) {
 	});
 }
 
-eagruntimeImpl.platformFilesystem["eaglerSize"] = new WebAssembly.Suspending(eaglerSizeImpl);
+eagruntimeImpl.platformFilesystem["eaglerSize"] = suspendingImport(eaglerSizeImpl);
 
 /**
  * @param {string} str
@@ -298,4 +298,4 @@ function eaglerIterateImpl(database, pathName, recursive) {
 	});
 }
 
-eagruntimeImpl.platformFilesystem["eaglerIterate"] = new WebAssembly.Suspending(eaglerIterateImpl);
+eagruntimeImpl.platformFilesystem["eaglerIterate"] = suspendingImport(eaglerIterateImpl);

@@ -147,7 +147,7 @@ function downloadImpl(uri, forceCache) {
 	});
 }
 
-eagruntimeImpl.platformRuntime["download"] = new WebAssembly.Suspending(downloadImpl);
+eagruntimeImpl.platformRuntime["download"] = suspendingImport(downloadImpl);
 
 /**
  * @param {string} crashDump
@@ -175,7 +175,7 @@ function sleepImpl(millis) {
 	});
 }
 
-eagruntimeImpl.platformRuntime["sleep"] = new WebAssembly.Suspending(sleepImpl);
+eagruntimeImpl.platformRuntime["sleep"] = suspendingImport(sleepImpl);
 
 function immediateContinueResolver(resolve) {
 	if(allowImmediateContinue) {
@@ -204,7 +204,7 @@ function swapDelayImpl() {
 	}
 }
 
-eagruntimeImpl.platformRuntime["immediateContinue"] = new WebAssembly.Suspending(immediateContinueImpl);
+eagruntimeImpl.platformRuntime["immediateContinue"] = suspendingImport(immediateContinueImpl);
 
 /**
  * @return {boolean}

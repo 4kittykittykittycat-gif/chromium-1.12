@@ -67,7 +67,7 @@ async function getMicImpl() {
 
 function initializePlatfScreenRecord(screenRecImports) {
 
-	eagruntimeImpl.platformScreenRecord["getMic"] = new WebAssembly.Suspending(getMicImpl);
+	eagruntimeImpl.platformScreenRecord["getMic"] = suspendingImport(getMicImpl);
 
 	/**
 	 * @param {string} nameStr

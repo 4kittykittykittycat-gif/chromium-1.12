@@ -127,7 +127,7 @@ function initializeClientPlatfSP(spImports) {
 		return true;
 	};
 
-	spImports["startIntegratedServer"] = new WebAssembly.Suspending(startIntegratedServerImpl);
+	spImports["startIntegratedServer"] = suspendingImport(startIntegratedServerImpl);
 
 	/**
 	 * @param {string} channel

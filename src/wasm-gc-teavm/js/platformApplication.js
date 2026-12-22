@@ -126,7 +126,7 @@ function initializePlatfApplication(applicationImports) {
 		return txt;
 	}
 
-	applicationImports["getClipboard"] = new WebAssembly.Suspending(getClipboardImpl);
+	applicationImports["getClipboard"] = suspendingImport(getClipboardImpl);
 
 	/** @type {boolean} */
 	var fileChooserHasResult = false;

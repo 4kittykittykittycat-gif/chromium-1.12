@@ -300,3 +300,11 @@ Found in build: 23
 Real cause: the same text was used for "refused" and "not possible".
 Fix, and commit: a text that says so and names browsers that work.
 Tested again in build: 25
+
+B-038 | open | crash
+What happens: every reload of the page keeps the whole old game in memory; after a few reloads the tab runs out of memory and crashes.
+How to make it happen: open a world, save and quit, reload; repeat 3 to 5 times.
+Found in build: 25
+Real cause: Chrome never lets go of a wasm call that waits for a promise (the wait for the next frame), also after its page is gone.
+Fix, and commit: the waiting calls are ended when the page closes, without saving a crash report for it.
+Tested again in build:

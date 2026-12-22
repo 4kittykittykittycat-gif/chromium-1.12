@@ -64,7 +64,7 @@ if(typeof window !== "undefined") {
 		});
 	}
 
-	eagruntimeImpl.platformAssets["loadImageFile0"] = new WebAssembly.Suspending(loadImageFile0Impl);
+	eagruntimeImpl.platformAssets["loadImageFile0"] = suspendingImport(loadImageFile0Impl);
 
 	/** @type {HTMLCanvasElement} */
 	var imageLoadingCanvas = null;

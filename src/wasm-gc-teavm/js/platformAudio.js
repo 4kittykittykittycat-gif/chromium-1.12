@@ -64,7 +64,7 @@ function setCurrentAudioContext(audioContext, audioImports) {
 		});
 	}
 
-	audioImports["decodeAudioBrowser"] = new WebAssembly.Suspending(decodeAudioBrowserImpl);
+	audioImports["decodeAudioBrowser"] = suspendingImport(decodeAudioBrowserImpl);
 
 }
 

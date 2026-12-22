@@ -667,6 +667,7 @@ function createToolButtons() {
 }
 
 function displayUncaughtCrashReport(error) {
+	if(pageClosed) return;
 	const stack = error ? deobfuscateStack(error.stack) : null;
 	const crashContent = "Native Browser Exception\n" +
 		"----------------------------------\n" +
@@ -697,6 +698,7 @@ function displayUncaughtCrashReport(error) {
  * @param {boolean} enablePrint
  */
 function displayCrashReport(crashReport, enablePrint) {
+	if(pageClosed) return;
 	eagError("Game crashed!");
 	
 	var strBefore = "The game crashed\n" + gameBuild() + "\n\n"

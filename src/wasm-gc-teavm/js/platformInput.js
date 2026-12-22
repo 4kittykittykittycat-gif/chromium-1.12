@@ -576,7 +576,7 @@ async function initPlatformInput(inputImports) {
 		return ret;
 	}
 
-	inputImports["iterateKeyboardLayout"] = new WebAssembly.Suspending(iterateKeyboardLayoutImpl);
+	inputImports["iterateKeyboardLayout"] = suspendingImport(iterateKeyboardLayoutImpl);
 
 	/**
 	 * @param {number} width
@@ -706,7 +706,7 @@ async function initPlatformInput(inputImports) {
 		}
 	}
 
-	inputImports["updatePlatformAndSleep"] = new WebAssembly.Suspending(updatePlatformAndSleepImpl);
+	inputImports["updatePlatformAndSleep"] = suspendingImport(updatePlatformAndSleepImpl);
 
 	/**
 	 * @return {boolean}
