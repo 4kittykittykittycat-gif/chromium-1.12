@@ -54,7 +54,7 @@ What browsers do, and it can't be changed:
 - [x] Export and import a world, also a big one. An imported world opens. **passed (15; a 1.9 MB world, no very big one)**
 - [ ] Chunks don't reset to their old state or come back empty.
 - [x] A broken world gives an error screen and doesn't stop the game from starting. **passed (21, B-034: named in the list; broken chunks are made again)**
-- [ ] 1.12.2 uses its own storage. It never touches worlds or settings from our other versions.
+- [x] 1.12.2 uses its own storage. It never touches worlds or settings from our other versions. **passed (31: own database and settings names, the same as his u2, and a world stored the old way opens)**
 
 ## 4. Crashes and freezes
 
@@ -91,7 +91,7 @@ What browsers do, and it can't be changed:
 ## 7. Game rules and commands
 
 - [x] `/give`, `/summon`, `/tp`, `/effect`, `/gamemode` and tab completion work. **passed (27)**
-- [x] Fishing, brewing, anvils and enchanting, elytra, totems, the off hand and the attack cooldown. **passed (27; attack cooldown and elytra flight: 25)**
+- [x] Fishing, brewing, anvils and enchanting, elytra, totems, the off hand and the attack cooldown. **passed (27, 31; elytra flight: 25)**
 - [x] Recipe book, advancements, villager trading, books, command blocks, lingering potions, fireballs, boats, TNT, shields. **passed (6, 15, 16, 18, 27)**
 - [x] Water flows the right way. Crops grow. Mobs spawn, move and despawn. **passed (16, 27)**
 - [ ] The game speed stays right (20 ticks a second) and doesn't drift.

@@ -348,3 +348,11 @@ Found in build: 31, Chrome for Testing 159
 Real cause: a fault inside Chrome's own memory clean-up (segfault in chrome, not an error from the game).
 Fix, and commit: nothing of ours to change so far; watched in the ten-starts test and the long test.
 Tested again in build:
+
+B-044 | open | freeze
+What happens: when the built-in server crashes in the second world (or later) since the page was opened, you stay in a dead world without any message.
+How to make it happen: open a world, leave it, open it again, then make the server fail.
+Found in build: 31 (1.8.8 has the same code)
+Real cause: the connection object is used for every world, and its "already disconnected" mark was never taken off.
+Fix, and commit: the mark is taken off when a world is opened.
+Tested again in build:
