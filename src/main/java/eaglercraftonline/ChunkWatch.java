@@ -10,7 +10,8 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 /**
- * Looks once a second whether the ground under every player is really there, and writes it to the log when it isn't.
+ * Looks twice a second whether the ground under every player is really there. Missing chunks get loaded again, and
+ * everything unusual is written to the log.
  */
 public class ChunkWatch {
 
@@ -19,7 +20,7 @@ public class ChunkWatch {
 	private static int reports = 0;
 
 	public static void tick(MinecraftServer server) {
-		if (++ticks % 10 != 0 || reports > 40 || server.getPlayerList() == null) {
+		if (++ticks % 10 != 0 || server.getPlayerList() == null) {
 			return;
 		}
 		for (EntityPlayerMP player : server.getPlayerList().getPlayerList()) {
@@ -27,6 +28,10 @@ public class ChunkWatch {
 				continue;
 			}
 			WorldServer world = (WorldServer) player.world;
+			if (world.getPlayerChunkMap().addMissingChunks(player)) {
+				++reports;
+				logger.error("A chunk around the player at {}, {} was missing, it is loaded now", (int) player.posX, (int) player.posZ);
+			}
 			int cx = (int) Math.floor(player.posX / 16.0D);
 			int cz = (int) Math.floor(player.posZ / 16.0D);
 			for (int x = cx - 1; x <= cx + 1; ++x) {
@@ -36,7 +41,7 @@ public class ChunkWatch {
 					Chunk watched = entry == null ? null : entry.getChunk();
 					boolean wrong = entry != null && watched != null && loaded != watched;
 					boolean empty = world.provider.getDimensionType().getId() == 0 && loaded != null && sections(loaded) == 0;
-					if (wrong || empty || (player.posY < -5.0D && x == cx && z == cz)) {
+					if (reports <= 40 && (wrong || empty || (player.posY < -5.0D && x == cx && z == cz))) {
 						++reports;
 						logger.error("Chunk {}, {} in dimension {}: loaded {}, watched {}, sections {}/{}, y {}, sent {}, dropped {}",
 								x, z, world.provider.getDimensionType().getId(), loaded != null,

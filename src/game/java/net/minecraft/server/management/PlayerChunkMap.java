@@ -348,8 +348,9 @@ public class PlayerChunkMap {
 			int i = radius - this.playerViewRadius;
 
 			for (EntityPlayerMP entityplayermp : Lists.newArrayList(this.players)) {
-				int j = (int) entityplayermp.posX >> 4;
-				int k = (int) entityplayermp.posZ >> 4;
+				// the same middle that updateMovingPlayer counts from, with the real position a row of chunks went missing
+				int j = (int) entityplayermp.managedPosX >> 4;
+				int k = (int) entityplayermp.managedPosZ >> 4;
 
 				if (i > 0) {
 					for (int j1 = j - radius; j1 <= j + radius; ++j1) {
@@ -391,6 +392,36 @@ public class PlayerChunkMap {
 
 	private static long getIndex(int p_187307_0_, int p_187307_1_) {
 		return (long) p_187307_0_ + 2147483647L | (long) p_187307_1_ + 2147483647L << 32;
+	}
+
+	/** A player always gets the chunks right around him. True if one was missing. */
+	public boolean addMissingChunks(EntityPlayerMP player) {
+		int i = (int) player.managedPosX >> 4;
+		int j = (int) player.managedPosZ >> 4;
+		int k = MathHelper.floor(player.posX) >> 4;
+		int l = MathHelper.floor(player.posZ) >> 4;
+		boolean missing = false;
+
+		if (this.players.contains(player)) {
+			for (int x = k - 1; x <= k + 1; ++x) {
+				for (int z = l - 1; z <= l + 1; ++z) {
+					if (this.overlaps(x, z, i, j, this.playerViewRadius)) {
+						PlayerChunkMapEntry playerchunkmapentry = this.getEntry(x, z);
+
+						if (playerchunkmapentry == null || !playerchunkmapentry.containsPlayer(player)) {
+							this.getOrCreateEntry(x, z).addPlayer(player);
+							missing = true;
+						}
+					}
+				}
+			}
+
+			if (missing) {
+				this.markSortPending();
+			}
+		}
+
+		return missing;
 	}
 
 	public void addEntry(PlayerChunkMapEntry entry) {

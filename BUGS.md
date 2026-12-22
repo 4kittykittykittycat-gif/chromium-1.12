@@ -436,3 +436,11 @@ Found in build: 43
 Real cause: unloaded chunks were never taken off a second list, and the autosave writes everything on that list, old copies before newer ones, all in one tick.
 Fix, and commit: there is only one list now; the autosave and the unloading store a few chunks per tick; a chunk that can't be stored stays loaded.
 Tested again in build: 45
+
+B-055 | open | lost items
+What happens: a whole row of chunks is missing, from the ground to the horizon. Whoever walks into it sinks through the world.
+How to make it happen: render distance 6, stand at x 14, walk to x 17, set render distance 8, go to x -120. The row at x -128 to -113 is not there.
+Found in build: 53 (vanilla 1.12.2 has the same lines). In the long test on build 51 the player also "fell out of the world" once, right after render distance 4 to 8. That exact fall never came back in two hours of trying, so it may be this bug, but that is not proven.
+Real cause: a new render distance counted the chunks from where the player stands, walking counts from where he was last noted (up to 8 blocks away). When a chunk border is between the two, one row is never loaded.
+Fix, and commit: both count from the noted place. Twice a second the server also looks whether the chunks around every player are there, loads them if not and writes it to the log (ChunkWatch).
+Tested again in build:
