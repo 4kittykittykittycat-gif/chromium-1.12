@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import eaglercraftonline.SafeZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import org.apache.logging.log4j.LogManager;
@@ -75,7 +75,7 @@ public class WorldConverterMCA {
 
 	private static void importWorld0(byte[] archiveContents, String newName, String folderName, VFile2 worldDir) throws IOException {
 		List<char[]> fileNames = new ArrayList<>();
-		try(ZipInputStream zis = new ZipInputStream(new EaglerInputStream(archiveContents))) {
+		try(SafeZipInputStream zis = new SafeZipInputStream(new EaglerInputStream(archiveContents))) {
 			ZipEntry folderNameFile = null;
 			while((folderNameFile = zis.getNextEntry()) != null) {
 				if (folderNameFile.getName().contains("__MACOSX/")) continue;
@@ -95,20 +95,10 @@ public class WorldConverterMCA {
 		
 		WorldInfo info = null;
 		boolean isWorld152 = false;
-		try(ZipInputStream zis = new ZipInputStream(new EaglerInputStream(archiveContents))) {
+		try(SafeZipInputStream zis = new SafeZipInputStream(new EaglerInputStream(archiveContents))) {
 			ZipEntry f = null;
 			while((f = zis.getNextEntry()) != null) {
-				byte[] b;
-				int sz = (int)f.getSize();
-				if(sz >= 0) {
-					b = new byte[sz];
-					int j = 0, k;
-					while(j < b.length && (k = zis.read(b, j, b.length - j)) != -1) {
-						j += k;
-					}
-				}else {
-					b = EaglerInputStream.inputStreamToBytesNoClose(zis);
-				}
+				byte[] b = zis.readEntry(f.getSize());
 				String fileName = f.getName().substring(folderPrefixOffset);
 				if (fileName.equals("level.dat") || fileName.equals("level.dat_old")) {
 					NBTTagCompound worldDatNBT = CompressedStreamTools.readCompressed(new EaglerInputStream(b)).getCompoundTag("Data");
@@ -128,7 +118,7 @@ public class WorldConverterMCA {
 			}
 		}
 		
-		try(ZipInputStream zis = new ZipInputStream(new EaglerInputStream(archiveContents))) {
+		try(SafeZipInputStream zis = new SafeZipInputStream(new EaglerInputStream(archiveContents))) {
 			ZipEntry f = null;
 			int lastProgUpdate = 0;
 			int prog = 0;
@@ -137,17 +127,7 @@ public class WorldConverterMCA {
 				if (f.isDirectory()) continue;
 				String lowerName = f.getName().toLowerCase();
 				if (!(lowerName.endsWith(".dat") || lowerName.endsWith(".dat_old") || lowerName.endsWith(".mca") || lowerName.endsWith(".mcr") || lowerName.endsWith(".bmp"))) continue;
-				byte[] b;
-				int sz = (int)f.getSize();
-				if(sz >= 0) {
-					b = new byte[sz];
-					int j = 0, k;
-					while(j < b.length && (k = zis.read(b, j, b.length - j)) != -1) {
-						j += k;
-					}
-				}else {
-					b = EaglerInputStream.inputStreamToBytesNoClose(zis);
-				}
+				byte[] b = zis.readEntry(f.getSize());
 				String fileName = f.getName().substring(folderPrefixOffset);
 				if (fileName.equals("level.dat") || fileName.equals("level.dat_old")) {
 					NBTTagCompound worldDatNBT = CompressedStreamTools.readCompressed(new EaglerInputStream(b));

@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
+import eaglercraftonline.SafeZipInputStream;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -234,7 +234,7 @@ public class EaglerFolderResourcePack extends AbstractResourcePack {
 
 		logger.info("Counting files...");
 		ZipEntry zipEntry;
-		try (ZipInputStream ziss = new ZipInputStream(new EaglerInputStream(file))) {
+		try (SafeZipInputStream ziss = new SafeZipInputStream(new EaglerInputStream(file))) {
 			while ((zipEntry = ziss.getNextEntry()) != null) {
 				if (!zipEntry.isDirectory()) {
 					fileNames.add(zipEntry.getName());
@@ -289,23 +289,12 @@ public class EaglerFolderResourcePack extends AbstractResourcePack {
 			int totalSize = 0;
 			int totalFiles = 0;
 			int lastProg = 0;
-			try (ZipInputStream ziss = new ZipInputStream(new EaglerInputStream(file))) {
-				int sz;
+			try (SafeZipInputStream ziss = new SafeZipInputStream(new EaglerInputStream(file))) {
 				while ((zipEntry = ziss.getNextEntry()) != null) {
 					if (!zipEntry.isDirectory()) {
 						fn = zipEntry.getName();
 						if (fn.length() > prefixLen) {
-							byte[] buffer;
-							sz = (int) zipEntry.getSize();
-							if (sz >= 0) {
-								buffer = new byte[sz];
-								int i = 0, j;
-								while (i < buffer.length && (j = ziss.read(buffer, i, buffer.length - i)) != -1) {
-									i += j;
-								}
-							} else {
-								buffer = EaglerInputStream.inputStreamToBytes(ziss);
-							}
+							byte[] buffer = ziss.readEntry(zipEntry.getSize());
 							(new VFile2(prefix, folderName, fn.substring(prefixLen))).setAllBytes(buffer);
 							totalSize += buffer.length;
 							++totalFiles;
@@ -317,7 +306,7 @@ public class EaglerFolderResourcePack extends AbstractResourcePack {
 					}
 				}
 			}
-		} catch (IOException ex) {
+		} catch (IOException | RuntimeException ex) {
 			logger.error("Encountered an error extracting zip file, deleting extracted files...");
 			for (int i = 0, l = fileNames.size(); i < l; ++i) {
 				fn = fileNames.get(i);

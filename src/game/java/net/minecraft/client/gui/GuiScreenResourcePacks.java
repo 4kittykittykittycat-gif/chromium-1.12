@@ -190,7 +190,7 @@ public class GuiScreenResourcePacks extends GuiScreen {
 		try {
 			EaglerFolderResourcePack.importResourcePack(packFile.fileName, EaglerFolderResourcePack.RESOURCE_PACKS,
 					packFile.fileData);
-		} catch (IOException e) {
+		} catch (IOException | RuntimeException e) {
 			logger.error("Could not load resource pack: {}", packFile.fileName);
 			logger.error(e);
 			mc.displayGuiScreen(new GuiScreenGenericErrorMessage("resourcePack.importFailed.1",

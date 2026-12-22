@@ -172,3 +172,11 @@ Found in build: 10
 Real cause: the server worker loads the game's items only when a world starts.
 Fix, and commit: the worker loads them before it converts anything.
 Tested again in build:
+
+B-022 | open | freeze
+What happens: importing a zip that was cut off (world or resource pack) hangs for ever. A resource pack made by some zip programs only gets its first file.
+How to make it happen: cut an exported world .zip in half, import it.
+Found in build: 11
+Real cause: the browser's zip reader answers 0 bytes at the end of a damaged file and the loops waited for more; the pack import closed the zip after a file with no size.
+Fix, and commit: SafeZipInputStream, used by both imports.
+Tested again in build:
