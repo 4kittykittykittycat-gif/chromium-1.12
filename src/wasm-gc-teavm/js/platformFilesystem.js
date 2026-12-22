@@ -125,20 +125,45 @@ function eaglerDeleteImpl(database, pathName) {
 eagruntimeImpl.platformFilesystem["eaglerDelete"] = suspendingImport(eaglerDeleteImpl);
 
 /**
+ * A read that fails is tried again. "Could not read" must never look like "does not exist": the game would make a new
+ * chunk and save it over the player's. When it keeps failing the game stops with the crash screen.
+ * @param {function(function(*), function())} attempt
+ * @return {Promise}
+ */
+function readWithRetry(attempt) {
+	return new Promise(function(resolve, reject) {
+		let tries = 0;
+		const next = function() {
+			const failed = function() {
+				if(++tries < 6) {
+					setTimeout(next, 50 * tries);
+				}else {
+					reject(new Error("The browser's storage can't be read"));
+				}
+			};
+			try {
+				attempt(resolve, failed);
+			}catch(ex) {
+				failed();
+			}
+		};
+		next();
+	});
+}
+
+/**
  * @param {IDBDatabase} database
  * @param {string} pathName
  * @return {Promise}
  */
 function eaglerReadImpl(database, pathName) {
-	return new Promise(function(resolve) {
+	return readWithRetry(function(resolve, failed) {
 		const tx = database.transaction("filesystem", "readonly");
 		const r = tx.objectStore("filesystem").get([pathName]);
 		r.addEventListener("success", function() {
 			resolve(readDBRow(r.result));
 		});
-		r.addEventListener("error", function() {
-			resolve(null);
-		});
+		r.addEventListener("error", failed);
 	});
 }
 
@@ -175,15 +200,13 @@ eagruntimeImpl.platformFilesystem["eaglerWrite"] = suspendingImport(eaglerWriteI
  * @return {Promise}
  */
 function eaglerExistsImpl(database, pathName) {
-	return new Promise(function(resolve) {
+	return readWithRetry(function(resolve, failed) {
 		const tx = database.transaction("filesystem", "readonly");
 		const r = tx.objectStore("filesystem").count([pathName]);
 		r.addEventListener("success", function() {
 			resolve(r.result > 0);
 		});
-		r.addEventListener("error", function() {
-			resolve(false);
-		});
+		r.addEventListener("error", failed);
 	});
 }
 

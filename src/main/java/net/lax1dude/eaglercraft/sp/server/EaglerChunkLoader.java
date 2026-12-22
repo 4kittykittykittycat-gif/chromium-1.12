@@ -87,7 +87,14 @@ public class EaglerChunkLoader extends AnvilChunkLoader {
 			}
 			return checkedReadChunkFromNBT(var1, var2, var3, nbt);
 		} catch (Throwable t) {
-
+			logger.error("Chunk {}, {} can't be read, a new one is made. The old data is kept in \"{}\"", var2, var3,
+					file.getPath() + "_broken");
+			logger.error(t);
+			VFile2 broken = new VFile2(file.getPath() + "_broken");
+			byte[] data = file.getAllBytes();
+			if (data != null && !broken.exists()) {
+				broken.setAllBytes(data);
+			}
 		}
 		return null;
 	}

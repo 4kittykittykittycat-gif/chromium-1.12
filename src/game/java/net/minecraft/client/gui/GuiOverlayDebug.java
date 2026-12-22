@@ -160,7 +160,7 @@ public class GuiOverlayDebug extends Gui {
 				this.mc.getRenderViewEntity().getEntityBoundingBox().minY, this.mc.getRenderViewEntity().posZ);
 
 		if (this.mc.isReducedDebug()) {
-			return Lists.newArrayList("Minecraft 1.12.2 (" + this.mc.getVersion() + "/Eaglercraft 1.12.2)",
+			return Lists.newArrayList("Minecraft 1.12.2 (Eaglercraft Online " + net.lax1dude.eaglercraft.EaglercraftVersion.eaglercraftOnlineUpdate + ")",
 					this.mc.debug, this.mc.renderGlobal.getDebugInfoRenders(),
 					this.mc.renderGlobal.getDebugInfoEntities(),
 					"P: " + this.mc.effectRenderer.getStatistics() + ". T: " + this.mc.world.getDebugLoadedEntities(),
@@ -190,7 +190,7 @@ public class GuiOverlayDebug extends Gui {
 			}
 
 			List<String> list = Lists.newArrayList(
-					"Minecraft 1.12.2 (" + this.mc.getVersion() + "/ Eaglercraft 1.12.2" + ")", this.mc.debug,
+					"Minecraft 1.12.2 (Eaglercraft Online " + net.lax1dude.eaglercraft.EaglercraftVersion.eaglercraftOnlineUpdate + ")", this.mc.debug,
 					this.mc.renderGlobal.getDebugInfoRenders(), this.mc.renderGlobal.getDebugInfoEntities(),
 					"P: " + this.mc.effectRenderer.getStatistics() + ". T: " + this.mc.world.getDebugLoadedEntities(),
 					this.mc.world.getProviderName(), "",

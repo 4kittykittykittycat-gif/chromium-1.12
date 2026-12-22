@@ -170,6 +170,7 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
 			}
 		} catch (Exception var4) {
 			LOGGER.warn("Failed to load player data for {}", (Object) player.getName());
+			keepBroken(new VFile2(this.playersDirectory, player.getCachedUniqueIdString() + ".dat"));
 		}
 
 		if (nbttagcompound != null) {
@@ -214,5 +215,15 @@ public class SaveHandler implements ISaveHandler, IPlayerFileData {
 
 	public TemplateManager getStructureTemplateManager() {
 		return this.structureTemplateManager;
+	}
+
+	/** A file that can't be read is about to be replaced: keep a copy, so nothing is lost for good */
+	private static void keepBroken(VFile2 file) {
+		byte[] data = file.getAllBytes();
+		VFile2 broken = new VFile2(file.getPath() + "_broken");
+		if (data != null && !broken.exists()) {
+			broken.setAllBytes(data);
+			LOGGER.error("\"{}\" can't be read, a copy is kept in \"{}\"", file.getPath(), broken.getPath());
+		}
 	}
 }

@@ -97,8 +97,6 @@ public class ChunkProviderServer implements IChunkProvider {
 				chunk.populateChunk(this, this.chunkGenerator);
 			}
 		}
-		
-		++EaglerMinecraftServer.counterChunkRead;
 
 		return chunk;
 	}
@@ -126,8 +124,6 @@ public class ChunkProviderServer implements IChunkProvider {
 			this.id2ChunkListing.add(chunk);
 			chunk.onChunkLoad();
 			chunk.populateChunk(this, this.chunkGenerator);
-		} else {
-			++EaglerMinecraftServer.counterChunkRead;
 		}
 
 		return chunk;
@@ -139,6 +135,7 @@ public class ChunkProviderServer implements IChunkProvider {
 			Chunk chunk = this.chunkLoader.loadChunk(this.worldObj, x, z);
 
 			if (chunk != null) {
+				++EaglerMinecraftServer.counterChunkRead;
 				chunk.setLastSaveTime(this.worldObj.getTotalWorldTime());
 				this.chunkGenerator.recreateStructures(chunk, x, z);
 			}

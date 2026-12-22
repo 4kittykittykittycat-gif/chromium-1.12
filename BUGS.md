@@ -388,3 +388,19 @@ Found in build: 38
 Real cause: the world type's name has 22 letters, the join and respawn messages allowed 16. Java doesn't pack these messages in singleplayer.
 Fix, and commit: up to 32 letters.
 Tested again in build:
+
+B-049 | open | lost world
+What happens: a chunk (or the player's inventory) can be reset to new (u3 list: "possibly fixed chunk reset bug").
+How to make it happen: let one read of the browser's storage fail while a chunk loads, then save.
+Found in build: 38 (from the source; 1.8.8 and 1.14.4 have the same code)
+Real cause: a failed read was treated as "this file does not exist", and every error while reading a chunk was hidden; both ended with a new chunk that was saved over the old one.
+Fix, and commit: a failed read is tried again 5 times, then the game stops with the crash screen instead of overwriting; a chunk or player file that can't be read is logged and a copy is kept.
+Tested again in build:
+
+B-050 | open | small
+What happens: F3 shows "1.12.2 (1.12/ Eaglercraft 1.12.2)", and the TPS box counts every chunk lookup as a chunk read (R: 175050 a second).
+How to make it happen: open a world, press F3.
+Found in build: 38
+Real cause: old text; the counter was in the wrong place.
+Fix, and commit: new text; only reads from storage count.
+Tested again in build:
