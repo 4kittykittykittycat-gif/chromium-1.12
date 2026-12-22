@@ -213,13 +213,13 @@ Real cause: a loop with "k < k" never ran, so no ingredient was found; a list en
 Fix, and commit: RecipeItemHelper.
 Tested again in build: 16 (planks filled in and crafted)
 
-B-027 | open | visual
+B-027 | fixed | visual
 What happens: banners and shields show red as blue and blue as red, depending on how many patterns they have; the pole is blue (u3 list: "Fixed banner colors").
 How to make it happen: a blue banner with one pattern, a white one with a red and a blue stripe.
 Found in build: 16
 Real cause: red and blue were swapped after every pattern instead of once at the end.
 Fix, and commit: LayeredColorMaskTexture.
-Tested again in build:
+Tested again in build: 18 (three banners and a shield)
 
 B-028 | open | can't join
 What happens: on a real Java server boats, TNT, polar bears, horses, llamas, end crystals, fishing hooks and potion clouds get wrong or no data (u3 list: "Fixed multiplayer boats, TNT, polar bears, horses, llama's and shields"). In your own world TNT with a long fuse disappears after 4 seconds.
@@ -229,10 +229,10 @@ Real cause: 20 of the 115 hand-written data numbers were not the ones of 1.12.2,
 Fix, and commit: all numbers checked against the class order; DataParameter compares by number.
 Tested again in build:
 
-B-029 | open | visual
+B-029 | fixed | visual
 What happens: glowing entities have no outline.
 How to make it happen: /summon cow ~ ~ ~4 {NoAI:1,Glowing:1}
 Found in build: 16
 Real cause: never made in u2, the original uses a post-processing shader.
 Fix, and commit: GlowOutline draws it with two off-screen pictures.
-Tested again in build:
+Tested again in build: 18 (mobs, TNT, the player, a red team)
