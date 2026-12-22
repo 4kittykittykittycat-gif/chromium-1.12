@@ -45,6 +45,19 @@ public class WorldConverterEPK {
 			folderName += "_";
 			worldDir = EaglerIntegratedServerWorker.anvilConverter.getSaveLoader(folderName, false).getWorldDirectory();
 		}
+		boolean finished = false;
+		try {
+			importWorld0(archiveContents, newName, folderName, worldDir);
+			finished = true;
+		}finally {
+			if(!finished) {
+				// a damaged file: don't leave half a world in the storage
+				worldDir.listFiles(true).forEach(VFile2::delete);
+			}
+		}
+	}
+
+	private static void importWorld0(byte[] archiveContents, String newName, String folderName, VFile2 worldDir) throws IOException {
 		try(EPKDecompiler dc = new EPKDecompiler(archiveContents)) {
 			EPKDecompiler.FileEntry f = null;
 			int lastProgUpdate = 0;
@@ -97,6 +110,9 @@ public class WorldConverterEPK {
 		VFile2 file1 = WorldsDB.newVFile(worldDir, "level.dat_old");
 		if(!file1.exists()) {
 			VFile2 file2 = WorldsDB.newVFile(worldDir, "level.dat");
+			if(!file2.exists()) {
+				throw new IOException("The file has no level.dat");
+			}
 			file1.setAllBytes(file2.getAllBytes());
 		}
 		logger.info("EPK was successfully extracted into directory \"{}\"", worldDir.getPath());
@@ -125,7 +141,7 @@ public class WorldConverterEPK {
 		final int[] bytesWritten = new int[1];
 		final int[] filesWritten = new int[1];
 		final int[] lastUpdate = new int[1];
-		EPKCompiler c = new EPKCompiler(realWorldName, worldOwner, "epk/world188");
+		EPKCompiler c = new EPKCompiler(realWorldName, worldOwner, "epk/world1122");
 		String pfx = worldDir.getPath();
 		List<VFile2> filesList = worldDir.listFiles(true);
 		for(int i = 0, l = filesList.size(); i < l; ++i) {

@@ -1,5 +1,9 @@
 package net.minecraft.client.gui;
 
+import net.lax1dude.eaglercraft.EagRuntime;
+import net.lax1dude.eaglercraft.sp.SingleplayerServerController;
+import net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerBusy;
+import net.lax1dude.eaglercraft.sp.ipc.IPCPacket05RequestData;
 import java.io.IOException;
 
 import net.lax1dude.eaglercraft.Keyboard;
@@ -34,8 +38,11 @@ public class GuiWorldEdit extends GuiScreen {
 		this.buttonList.clear();
 		GuiButton guibutton = this.addButton(new GuiButton(3, this.width / 2 - 100, this.height / 4 + 24 + 12,
 				I18n.format("selectWorld.edit.resetIcon")));
-		this.buttonList.add(new GuiButton(4, this.width / 2 - 100, this.height / 4 + 48 + 12,
-				I18n.format("selectWorld.edit.openFolder")));
+		// Eaglercraft Online: there is no folder to open in a browser, the world can be downloaded instead
+		this.buttonList.add(new GuiButton(4, this.width / 2 - 100, this.height / 4 + 48 + 12, 98, 20,
+				I18n.format("singleplayer.backup.export")));
+		this.buttonList.add(new GuiButton(5, this.width / 2 + 2, this.height / 4 + 48 + 12, 98, 20,
+				I18n.format("singleplayer.backup.vanilla")));
 		this.buttonList.add(new GuiButton(0, this.width / 2 - 100, this.height / 4 + 96 + 12,
 				I18n.format("selectWorld.edit.save")));
 		this.buttonList
@@ -73,10 +80,25 @@ public class GuiWorldEdit extends GuiScreen {
 				isaveformat1.getFile(this.worldId, "icon.png").delete();
 				button.enabled = false;
 			} else if (button.id == 4) {
-//                ISaveFormat isaveformat2 = this.mc.getSaveLoader();
-//                OpenGlHelper.openFile(isaveformat2.getFile(this.worldId, "icon.png").getParentFile());
+				this.exportWorld(IPCPacket05RequestData.REQUEST_LEVEL_EAG, 1, ".epk");
+			} else if (button.id == 5) {
+				this.exportWorld(IPCPacket05RequestData.REQUEST_LEVEL_MCA, 2, ".zip");
 			}
 		}
+	}
+
+	private void exportWorld(int format, int lang, String extension) {
+		final String name = this.worldId;
+		SingleplayerServerController.exportWorld(name, format);
+		this.mc.displayGuiScreen(new GuiScreenIntegratedServerBusy(this.lastScreen,
+				"singleplayer.busy.exporting." + lang, "singleplayer.failed.exporting." + lang, () -> {
+					byte[] b = SingleplayerServerController.getExportResponse();
+					if (b != null) {
+						EagRuntime.downloadFileWithName(name + extension, b);
+						return true;
+					}
+					return false;
+				}));
 	}
 
 	/**
@@ -86,10 +108,10 @@ public class GuiWorldEdit extends GuiScreen {
 	 */
 	protected void keyTyped(char typedChar, int keyCode) throws IOException {
 		this.nameEdit.textboxKeyTyped(typedChar, keyCode);
-		(this.buttonList.get(2)).enabled = !this.nameEdit.getText().trim().isEmpty();
+		(this.buttonList.get(3)).enabled = !this.nameEdit.getText().trim().isEmpty();
 
 		if (keyCode == 28 || keyCode == 156) {
-			this.actionPerformed(this.buttonList.get(2));
+			this.actionPerformed(this.buttonList.get(3));
 		}
 	}
 

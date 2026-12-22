@@ -486,6 +486,17 @@ public class SingleplayerServerController {
 		return issuesDetected.contains(issue);
 	}
 	
+	public static void exportWorld(String name, int format) {
+		ensureReady();
+		exportResponse = null;
+		statusState = IntegratedServerState.WORLD_EXPORTING;
+		if (format == IPCPacket05RequestData.REQUEST_LEVEL_EAG) {
+			name = name + (new String(new char[] { (char) 253, (char) 233, (char) 233 }))
+					+ net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
+		}
+		sendIPCPacket(new IPCPacket05RequestData(name, (byte) format));
+	}
+
 	public static void importWorld(String name, byte[] data, int format, byte gameRules) {
 		ensureReady();
 		statusState = IntegratedServerState.WORLD_IMPORTING;

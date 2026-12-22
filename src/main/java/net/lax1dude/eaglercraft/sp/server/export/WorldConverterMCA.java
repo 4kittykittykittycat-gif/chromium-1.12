@@ -61,6 +61,19 @@ public class WorldConverterMCA {
 			folderName += "_";
 			worldDir = EaglerIntegratedServerWorker.anvilConverter.getSaveLoader(folderName, false).getWorldDirectory();
 		}
+		boolean finished = false;
+		try {
+			importWorld0(archiveContents, newName, folderName, worldDir);
+			finished = true;
+		}finally {
+			if(!finished) {
+				// a damaged file: don't leave half a world in the storage
+				worldDir.listFiles(true).forEach(VFile2::delete);
+			}
+		}
+	}
+
+	private static void importWorld0(byte[] archiveContents, String newName, String folderName, VFile2 worldDir) throws IOException {
 		List<char[]> fileNames = new ArrayList<>();
 		try(ZipInputStream zis = new ZipInputStream(new EaglerInputStream(archiveContents))) {
 			ZipEntry folderNameFile = null;
@@ -71,6 +84,9 @@ public class WorldConverterMCA {
 				if (!(lowerName.endsWith(".dat") || lowerName.endsWith(".dat_old") || lowerName.endsWith(".mca") || lowerName.endsWith(".mcr"))) continue;
 				fileNames.add(folderNameFile.getName().toCharArray());
 			}
+		}
+		if(fileNames.isEmpty()) {
+			throw new IOException("There is no world in this file");
 		}
 		boolean convertMap = false;
 		final int[] i = new int[] { 0 };
@@ -267,9 +283,9 @@ public class WorldConverterMCA {
 						}
 					}
 					logger.info("{}: Imported {} chunks successfully ({} bytes)", fileName, loadChunksCount, prog);
-				} else if (fileName.startsWith("playerdata/") || fileName.startsWith("stats/")) {
+				} else if (fileName.startsWith("stats/")) {
 					//TODO: LAN player inventories
-				} else if (fileName.startsWith("data/") || fileName.startsWith("players/") || fileName.startsWith("eagler/skulls/")) {
+				} else if (fileName.startsWith("playerdata/") || fileName.startsWith("data/") || fileName.startsWith("players/") || fileName.startsWith("eagler/skulls/")) {
 					VFile2 ff = WorldsDB.newVFile(worldDir, fileName);
 					ff.setAllBytes(b);
 					prog += b.length;
@@ -287,6 +303,9 @@ public class WorldConverterMCA {
 		VFile2 file = new VFile2(worldDir, "level.dat_old");
 		if(!file.exists()) {
 			VFile2 file2 = new VFile2(worldDir, "level.dat");
+			if(!file2.exists()) {
+				throw new IOException("The file has no level.dat");
+			}
 			file.setAllBytes(file2.getAllBytes());
 		}
 		
@@ -404,10 +423,10 @@ public class WorldConverterMCA {
 					EaglerIntegratedServerWorker.sendProgress("singleplayer.busy.exporting.2", prog);
 				}
 			}
-			fileList = WorldsDB.newVFile(worldFolder, "players").listFiles(false);
+			fileList = WorldsDB.newVFile(worldFolder, "playerdata").listFiles(false);
 			for(int k = 0, l = fileList.size(); k < l; ++k) {
 				VFile2 dataFile = fileList.get(k);
-				zos.putNextEntry(new ZipEntry(folderName + "/players/" + dataFile.getName()));
+				zos.putNextEntry(new ZipEntry(folderName + "/playerdata/" + dataFile.getName()));
 				b = dataFile.getAllBytes();
 				zos.write(b);
 				prog += b.length;

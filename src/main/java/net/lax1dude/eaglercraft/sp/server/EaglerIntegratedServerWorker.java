@@ -185,6 +185,22 @@ public class EaglerIntegratedServerWorker {
 				break;
 			}
 			case IPCPacket05RequestData.ID: {
+				tryStopServer();
+				anvilConverter = new EaglerSaveFormat(new VFile2(FileUtils.dataDir, "worlds"), DataFixesManager.createFixer());
+				IPCPacket05RequestData pkt = (IPCPacket05RequestData)ipc;
+				try {
+					if(pkt.request == IPCPacket05RequestData.REQUEST_LEVEL_EAG) {
+						sendIPCPacket(new IPCPacket09RequestResponse(WorldConverterEPK.exportWorld(pkt.worldName)));
+					}else if(pkt.request == IPCPacket05RequestData.REQUEST_LEVEL_MCA) {
+						sendIPCPacket(new IPCPacket09RequestResponse(WorldConverterMCA.exportWorld(pkt.worldName)));
+					}else {
+						logger.error("Unknown IPCPacket05RequestData type {}", ((int)pkt.request & 0xFF));
+						sendTaskFailed();
+					}
+				}catch(IOException | RuntimeException ex) {
+					sendIPCPacket(new IPCPacket15Crashed("COULD NOT EXPORT WORLD \"" + pkt.worldName + "\"!!!\n\n" + EagRuntime.getStackTrace(ex)));
+					sendTaskFailed();
+				}
 				break;
 			}
 			case IPCPacket06RenameWorldNBT.ID: {
@@ -203,7 +219,7 @@ public class EaglerIntegratedServerWorker {
 						throw new IOException("Client requested an unsupported export format!");
 					}
 					sendIPCPacket(new IPCPacketFFProcessKeepAlive(IPCPacket07ImportWorld.ID));
-				}catch(IOException ex) {
+				}catch(IOException | RuntimeException ex) {
 					sendIPCPacket(new IPCPacket15Crashed("COULD NOT IMPORT WORLD \"" + pkt.worldName + "\"!!!\n\n" + EagRuntime.getStackTrace(ex) + "\n\nFile is probably corrupt, try a different world"));
 					sendTaskFailed();
 				}

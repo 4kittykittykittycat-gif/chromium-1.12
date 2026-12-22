@@ -20,13 +20,13 @@ Real cause: classes.wasm-deobfuscator.wasm came from 1.8.8, which is on another 
 Fix, and commit: the build takes it out of this TeaVM version's own jar.
 Tested again in build:
 
-B-003 | open | visual
+B-003 | fixed | visual
 What happens: "Import/Export" in Edit Profile does nothing.
 How to make it happen: Edit Profile, click it.
 Found in build: 1 (from the source: the screen is commented out)
 Real cause: u2 has no import/export screen for profiles.
 Fix, and commit: the screens from our 1.8.8 (own file type, no relays), and both links open them.
-Tested again in build: 
+Tested again in build: 7 (exported, changed, imported back)
 
 B-004 | open | can't join
 What happens: Java servers were asked at ws://java://address, so they never answered.
@@ -101,13 +101,13 @@ Real cause: the client was never told its permission level when joining.
 Fix, and commit: ServerConfigurationManager sends it on join, as the original does.
 Tested again in build: 6 (screen opens and closes)
 
-B-013 | open | mouse
+B-013 | fixed | mouse
 What happens: F11 a second time does not always leave fullscreen. In fullscreen "Click to continue" and the crash screens can't be seen.
 How to make it happen: F11, F11. / F11, then refuse the lock.
 Found in build: 6
 Real cause: the page script asked a media query instead of the page's own fullscreen state, and only the picture went fullscreen, not the box with the messages.
 Fix, and commit: platformInput.js.
-Tested again in build:
+Tested again in build: 8 (F11 on and off, message box is inside the fullscreen part)
 
 B-014 | open | memory
 What happens: every time the main menu opens it makes two new picture buffers and never frees the old ones.
@@ -117,13 +117,13 @@ Real cause: GuiMainMenu.initGui made new ones each time.
 Fix, and commit: MenuPanorama makes them once.
 Tested again in build:
 
-B-015 | open | small
+B-015 | fixed | small
 What happens: choosing another language changes nothing, the game stays English.
 How to make it happen: Options, Language, click any language.
 Found in build: 7
 Real cause: u2 lists 75 languages but only has the English file, and the codes were written as in 1.8 (es_ES, 1.12 uses es_es).
 Fix, and commit: the translations from our 1.8.8, only the lines that are the same in 1.12.2. New 1.12 things stay English.
-Tested again in build:
+Tested again in build: 8 (German, Arabic, kept after a reload)
 
 B-016 | open | crash
 What happens: importing a damaged profile backup crashes the game. Our 1.8.8 has the same code.
@@ -139,4 +139,20 @@ How to make it happen: Edit Profile, Import/Export.
 Found in build: 7
 Real cause: they used the 1.8 name gui.button.press, 1.12 has ui.button.click.
 Fix, and commit: the new name everywhere.
+Tested again in build:
+
+B-018 | open | worlds
+What happens: a world can't be downloaded. Edit World only has "Open Folder", which does nothing.
+How to make it happen: Singleplayer, choose a world, Edit.
+Found in build: 8
+Real cause: u2 has the converters but no button and no server side for them.
+Fix, and commit: "Export EPK File" and "Convert to Vanilla" in Edit World. The EPK is marked as a 1.12.2 world so 1.8.8 doesn't open it by mistake.
+Tested again in build:
+
+B-019 | open | crash
+What happens: importing a file without a world in it, or a damaged one, crashes the singleplayer server or leaves half a world in the storage.
+How to make it happen: Create New World, import a .zip with only a text file.
+Found in build: 8 (from the source)
+Real cause: the converter reads the first name of an empty list; written files were never removed.
+Fix, and commit: a clear error, and the files of a failed import are removed.
 Tested again in build:
