@@ -426,7 +426,7 @@ What happens: on a computer that makes less than 50 FPS the tab's memory grows a
 How to make it happen: long test, first run on build 43: 15 minutes of travelling, then render distance 8 with Fancy graphics.
 Found in build: 43 (1.8.8 and 1.14.4 have the same lines)
 Real cause: the game waited only 20 ms for the browser's next frame and then drew without it. The browser keeps every frame it couldn't show yet; 1560 full pictures were found in memory.
-Fix, and commit: with VSync the game waits for the browser (up to a second, hiding the tab ends the wait); without VSync it waits when the browser did not get its turn within 25 ms.
+Fix, and commit: with VSync the game waits for the browser (up to a second, hiding the tab ends the wait); without VSync it does the same for 5 seconds each time the browser did not get its turn within 25 ms.
 Tested again in build:
 
 B-054 | fixed | lost world

@@ -532,10 +532,12 @@ async function initPlatformInput(inputImports) {
 	}
 
 	var browserTurnAskedAt = -1.0;
+	var browserSlowUntil = -1.0;
 
 	/**
-	 * Without VSync nothing makes the game wait. When the browser didn't get its turn within 25 ms it is behind, and
-	 * drawing on would only fill its memory with frames it can't show.
+	 * Without VSync nothing makes the game wait. When the browser doesn't get its turn within 25 ms it is behind, and
+	 * drawing on would only fill its memory with frames it can't show: wait for its frames during the next seconds, that
+	 * is as fast as a slow computer can go anyway.
 	 * @return {boolean}
 	 */
 	function browserIsBehind() {
@@ -543,11 +545,13 @@ async function initPlatformInput(inputImports) {
 		if(browserTurnAskedAt < 0.0) {
 			browserTurnAskedAt = now;
 			window.requestAnimationFrame(function() {
+				if(performance.now() - browserTurnAskedAt > 25.0) browserSlowUntil = performance.now() + 5000.0;
 				browserTurnAskedAt = -1.0;
 			});
-			return false;
+		}else if(now - browserTurnAskedAt > 25.0) {
+			browserSlowUntil = now + 5000.0;
 		}
-		return now - browserTurnAskedAt > 25.0;
+		return now < browserSlowUntil;
 	}
 
 	try {
