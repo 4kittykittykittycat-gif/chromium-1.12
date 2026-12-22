@@ -3719,8 +3719,8 @@ eaglercraft.singleplayer.busy.killTask=Cancel Task
 eaglercraft.singleplayer.busy.cancelWarning=Are you sure?
 eaglercraft.singleplayer.busy.confirmCancel=Confirm Cancel
 
-eaglercraft.singleplayer.crashed.title=Recieved a crash report from integrated server!
-eaglercraft.singleplayer.crashed.checkConsole=Check the console for more details
+eaglercraft.singleplayer.crashed.title=Received a crash report from integrated server!
+eaglercraft.singleplayer.crashed.checkConsole=If this happens again, reload the page
 eaglercraft.singleplayer.crashed.continue=Continue
 eaglercraft.singleplayer.crashed.singleThreadCont=Single Thread Mode
 

@@ -381,21 +381,21 @@ Real cause: the old text, and no check before the loader starts.
 Fix, and commit: a check that also runs in very old browsers, and one text that says which browser versions work.
 Tested again in build: 38
 
-B-048 | open | can't join
+B-048 | fixed | can't join
 What happens: a debug world never opens, it stays on "Connecting" (u3 list: "Fixed debug worlds not loading").
 How to make it happen: Create New World, More World Options, hold Shift and click World Type until Debug Mode, create.
 Found in build: 38
 Real cause: the world type's name has 22 letters, the join and respawn messages allowed 16. Java doesn't pack these messages in singleplayer.
 Fix, and commit: up to 32 letters.
-Tested again in build:
+Tested again in build: 41
 
-B-049 | open | lost world
+B-049 | fixed | lost world
 What happens: a chunk (or the player's inventory) can be reset to new (u3 list: "possibly fixed chunk reset bug").
 How to make it happen: let one read of the browser's storage fail while a chunk loads, then save.
 Found in build: 38 (from the source; 1.8.8 and 1.14.4 have the same code)
 Real cause: a failed read was treated as "this file does not exist", and every error while reading a chunk was hidden; both ended with a new chunk that was saved over the old one.
 Fix, and commit: a failed read is tried again 5 times, then the game stops with the crash screen instead of overwriting; a chunk or player file that can't be read is logged and a copy is kept.
-Tested again in build:
+Tested again in build: 41
 
 B-050 | open | small
 What happens: F3 shows "1.12.2 (1.12/ Eaglercraft 1.12.2)", and the TPS box counts every chunk lookup as a chunk read (R: 175050 a second).
@@ -403,4 +403,12 @@ How to make it happen: open a world, press F3.
 Found in build: 38
 Real cause: old text; the counter was in the wrong place.
 Fix, and commit: new text; only reads from storage count.
+Tested again in build:
+
+B-051 | not planned | memory
+What happens: after four crashes of the built-in server in the same page, the tab's memory jumps by 1 to 2 GB and can run out.
+How to make it happen: crash the server on purpose four times without reloading. Reloading the page six times and opening worlds stays flat.
+Found in build: 41
+Real cause: the compiler puts the setup of all classes into one function of 976 KB; it runs once for every new server, and after about five times the browser starts optimizing it, which takes gigabytes for that size.
+Fix, and commit: the crash screen says to reload when it happens again; a real fix needs a change in the compiler.
 Tested again in build:
