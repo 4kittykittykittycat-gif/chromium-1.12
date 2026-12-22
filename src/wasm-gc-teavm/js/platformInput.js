@@ -531,26 +531,23 @@ async function initPlatformInput(inputImports) {
 		});
 	}
 
-	var framesAhead = 0;
-	var framesAheadCallback = false;
+	var browserTurnAskedAt = -1.0;
 
 	/**
-	 * Without VSync nothing makes the game wait: never be more than 10 frames ahead of the browser.
+	 * Without VSync nothing makes the game wait. When the browser didn't get its turn within 25 ms it is behind, and
+	 * drawing on would only fill its memory with frames it can't show.
 	 * @return {boolean}
 	 */
 	function browserIsBehind() {
-		if(!framesAheadCallback) {
-			framesAheadCallback = true;
+		const now = performance.now();
+		if(browserTurnAskedAt < 0.0) {
+			browserTurnAskedAt = now;
 			window.requestAnimationFrame(function() {
-				framesAheadCallback = false;
-				framesAhead = 0;
+				browserTurnAskedAt = -1.0;
 			});
+			return false;
 		}
-		if(++framesAhead > 10) {
-			framesAhead = 0;
-			return true;
-		}
-		return false;
+		return now - browserTurnAskedAt > 25.0;
 	}
 
 	try {
