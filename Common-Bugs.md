@@ -46,8 +46,8 @@ What browsers do, and it can't be changed:
 
 - [x] Saves by itself while playing, not only on "Save and Quit". **passed (16)**
 - [x] Close the tab without saving, then reopen: only the last moments may be missing, the world still opens. **passed (16, browser killed)**
-- [ ] Kill the browser in the middle of a save: the world still opens.
-- [ ] The inventory, ender chest, player position, time and the Nether and End are all kept.
+- [x] Kill the browser in the middle of a save: the world still opens. **passed (31, killed 3 times during Save & Quit)**
+- [x] The inventory, ender chest, player position, time and the Nether and End are all kept. **passed (31)**
 - [x] Storage full: a clear message, no broken world. **passed (22, B-033)**
 - [x] Private window or blocked storage: a warning before playing that worlds won't be kept. **passed (23, B-035)**
 - [x] Same world opened in two tabs: the second one is refused. **passed (10, B-020)**
@@ -62,24 +62,24 @@ What browsers do, and it can't be changed:
 - [x] Damaged settings file: goes back to defaults, doesn't crash. **passed (7)**
 - [x] The graphics context gets lost (force it with `WEBGL_lose_context`): recovers or shows a clear message, and the world is saved. **passed (5)**
 - [ ] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world. **about 8 minutes hidden: no freeze, 20 ticks a second (25); the full 10 minutes still to run**
-- [ ] No memory leak from changing dimension, rejoining worlds, or reloading resource packs.
+- [x] No memory leak from changing dimension, rejoining worlds, or reloading resource packs. **passed (28 to 31: rejoin 5 times, 16 dimension changes, 8 resource reloads, B-038)**
 - [ ] Out of memory: a clear message, not a frozen picture.
 - [ ] The singleplayer server crashes: error screen, back to the menu, and you can open a world again.
-- [ ] Importing a resource pack, also a broken one: no crash.
+- [x] Importing a resource pack, also a broken one: no crash. **passed (30, B-040, B-041)**
 - [ ] No freeze when loading a world, changing dimension, or resizing the window.
 - [ ] Browser too old: says which one is needed. No blank page.
 
 ## 5. Things that look wrong
 
-- [ ] No missing or see-through chunks, also at chunk edges and after going far away and back.
-- [ ] Light updates across chunk borders when placing and breaking torches.
-- [ ] Water, glass, ice and portals look right through each other.
-- [ ] Signs, chests, banners, beds, skulls, shulker boxes and item frames show up. **passed (18, B-027; item frames not tested)**
-- [ ] Skins with see-through parts, both arm sizes, capes, and elytra with a cape.
-- [ ] Fog, sky, sun, moon, clouds, rain and snow. Crosshair visible on light and dark.
-- [ ] Block breaking, particles, enchantment shine, glowing outline.
+- [x] No missing or see-through chunks, also at chunk edges and after going far away and back. **passed (27)**
+- [x] Light updates across chunk borders when placing and breaking torches. **passed (27)**
+- [x] Water, glass, ice and portals look right through each other. **passed (27)**
+- [x] Signs, chests, banners, beds, skulls, shulker boxes and item frames show up. **passed (18, 27, B-027)**
+- [x] Skins with see-through parts, both arm sizes, capes, and elytra with a cape. **passed (28, B-039)**
+- [x] Fog, sky, sun, moon, clouds, rain and snow. Crosshair visible on light and dark. **passed (27)**
+- [x] Block breaking, particles, enchantment shine, glowing outline. **passed (18, 27)**
 - [ ] Text is sharp, and nothing is cut off at any GUI scale or at 320x240.
-- [ ] Red and blue aren't swapped on blocks, banners, skins or the panorama.
+- [x] Red and blue aren't swapped on blocks, banners, skins or the panorama. **passed (6, 18, 27)**
 
 ## 6. Sound
 
@@ -90,10 +90,10 @@ What browsers do, and it can't be changed:
 
 ## 7. Game rules and commands
 
-- [ ] `/give`, `/summon`, `/tp`, `/effect`, `/gamemode` and tab completion work.
-- [ ] Fishing, brewing, anvils and enchanting, elytra, totems, the off hand and the attack cooldown.
-- [ ] Recipe book, advancements, villager trading, books, command blocks, lingering potions, fireballs, boats, TNT, shields.
-- [ ] Water flows the right way. Crops grow. Mobs spawn, move and despawn. **water passed (16); crops and spawning: not tested**
+- [x] `/give`, `/summon`, `/tp`, `/effect`, `/gamemode` and tab completion work. **passed (27)**
+- [x] Fishing, brewing, anvils and enchanting, elytra, totems, the off hand and the attack cooldown. **passed (27; attack cooldown and elytra flight: 25)**
+- [x] Recipe book, advancements, villager trading, books, command blocks, lingering potions, fireballs, boats, TNT, shields. **passed (6, 15, 16, 18, 27)**
+- [x] Water flows the right way. Crops grow. Mobs spawn, move and despawn. **passed (16, 27)**
 - [ ] The game speed stays right (20 ticks a second) and doesn't drift.
 
 ## 8. Online

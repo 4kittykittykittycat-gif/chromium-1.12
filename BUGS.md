@@ -333,10 +333,18 @@ Real cause: the import never checked if the pack can be read.
 Fix, and commit: it is checked right after the import, removed again if it can't be read, and the "import failed" screen shows.
 Tested again in build: 30
 
-B-042 | open | mouse
+B-042 | fixed | mouse
 What happens: now and then the pause menu opens by itself after a dimension change.
 How to make it happen: in creative, /setblock ~ ~1 ~ end_portal, again and again; about one in four trips.
 Found in build: 30
 Real cause: the browser's "mouse released" for the loading screen came after the game had asked for the mouse again; the game took it for Escape.
 Fix, and commit: a release doesn't count while a new lock is asked for.
+Tested again in build: 31
+
+B-043 | open | crash (browser)
+What happens: the tab crashed once while the game was starting ("Page crashed"). Seen 1 time in about 60 starts.
+How to make it happen: not found yet; it was right after the browser had been killed on purpose.
+Found in build: 31, Chrome for Testing 159
+Real cause: a fault inside Chrome's own memory clean-up (segfault in chrome, not an error from the game).
+Fix, and commit: nothing of ours to change so far; watched in the ten-starts test and the long test.
 Tested again in build:
