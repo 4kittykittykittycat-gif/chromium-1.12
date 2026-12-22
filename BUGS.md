@@ -341,7 +341,7 @@ Real cause: the browser's "mouse released" for the loading screen came after the
 Fix, and commit: a release doesn't count while a new lock is asked for.
 Tested again in build: 31
 
-B-043 | open | crash (browser)
+B-043 | not ours | crash (browser)
 What happens: the tab crashed once while the game was starting ("Page crashed"). Seen 2 times in about 150 starts.
 How to make it happen: not found yet; it was right after the browser had been killed on purpose.
 Found in build: 31, Chrome for Testing 159
@@ -421,13 +421,13 @@ Real cause: the block textures' smaller levels are drawn with framebuffers, WebG
 Fix, and commit: without WebGL 2 the smaller levels stay off.
 Tested again in build: 43
 
-B-053 | open | crash
+B-053 | fixed | crash
 What happens: on a computer that makes less than 50 FPS the tab's memory grows all the time (1.2 GB to 4.7 GB in half an hour) until the tab crashes; the page answers slower and slower.
 How to make it happen: long test, first run on build 43: 15 minutes of travelling, then render distance 8 with Fancy graphics.
 Found in build: 43 (1.8.8 and 1.14.4 have the same lines)
 Real cause: the game waited only 20 ms for the browser's next frame and then drew without it. The browser keeps every frame it couldn't show yet; 1560 full pictures were found in memory.
 Fix, and commit: the game waits for the browser (up to a second, hiding the tab ends the wait), and after a slow frame the browser's other work goes first; without VSync it does the same whenever the browser is behind.
-Tested again in build:
+Tested again in build: 49 (VSync on and off, render distance 8)
 
 B-054 | fixed | lost world
 What happens: the world server stops for up to 5 seconds at every autosave, longer the more you travel; it keeps every chunk ever visited in memory; closing the tab during that autosave can bring back an old copy of a chunk (u3 list: "chunk reset bug").

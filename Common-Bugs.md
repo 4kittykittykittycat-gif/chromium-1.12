@@ -52,7 +52,7 @@ What browsers do, and it can't be changed:
 - [x] Private window or blocked storage: a warning before playing that worlds won't be kept. **passed (23, B-035)**
 - [x] Same world opened in two tabs: the second one is refused. **passed (10, B-020)**
 - [x] Export and import a world, also a big one. An imported world opens. **passed (15; a 1.9 MB world, no very big one)**
-- [ ] Chunks don't reset to their old state or come back empty.
+- [x] Chunks don't reset to their old state or come back empty. **passed (41, 49: B-049, B-054)**
 - [x] A broken world gives an error screen and doesn't stop the game from starting. **passed (21, B-034: named in the list; broken chunks are made again)**
 - [x] 1.12.2 uses its own storage. It never touches worlds or settings from our other versions. **passed (31: own database and settings names, the same as his u2, and a world stored the old way opens)**
 
