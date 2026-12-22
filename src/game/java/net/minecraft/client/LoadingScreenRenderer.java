@@ -3,7 +3,6 @@ package net.minecraft.client;
 import net.lax1dude.eaglercraft.opengl.WorldRenderer;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
 import net.lax1dude.eaglercraft.opengl.RealOpenGLEnums;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
@@ -121,18 +120,8 @@ public class LoadingScreenRenderer implements IProgressUpdate {
 
 				Tessellator tessellator = Tessellator.getInstance();
 				WorldRenderer bufferbuilder = tessellator.getBuffer();
-				this.mc.getTextureManager().bindTexture(Gui.OPTIONS_BACKGROUND);
-				float f = 32.0F;
-				bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
-				bufferbuilder.pos(0.0D, (double) l, 0.0D).tex(0.0D, (double) ((float) l / 32.0F)).color(64, 64, 64, 255)
-						.endVertex();
-				bufferbuilder.pos((double) k, (double) l, 0.0D)
-						.tex((double) ((float) k / 32.0F), (double) ((float) l / 32.0F)).color(64, 64, 64, 255)
-						.endVertex();
-				bufferbuilder.pos((double) k, 0.0D, 0.0D).tex((double) ((float) k / 32.0F), 0.0D).color(64, 64, 64, 255)
-						.endVertex();
-				bufferbuilder.pos(0.0D, 0.0D, 0.0D).tex(0.0D, 0.0D).color(64, 64, 64, 255).endVertex();
-				tessellator.draw();
+				eaglercraftonline.MenuPanorama.nextFrame();
+				eaglercraftonline.MenuPanorama.drawMenuBackground(this.mc, k, l);
 
 				if (progress >= 0) {
 					int i1 = 100;

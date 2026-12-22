@@ -986,6 +986,7 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 				GlStateManager.clear(256);
 
 				try {
+					eaglercraftonline.MenuPanorama.nextFrame();
 					this.mc.currentScreen.drawScreen(j1, k1, this.mc.func_193989_ak());
 				} catch (Throwable throwable) {
 					CrashReport crashreport = CrashReport.makeCrashReport(throwable, "Rendering screen");

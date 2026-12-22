@@ -1,5 +1,6 @@
 package net.minecraft.client.gui;
 
+import eaglercraftonline.MenuPanorama;
 import com.google.common.collect.Lists;
 import java.io.BufferedReader;
 import java.io.Closeable;
@@ -16,7 +17,6 @@ import net.lax1dude.eaglercraft.EaglercraftVersion;
 import net.lax1dude.eaglercraft.IOUtils;
 import net.lax1dude.eaglercraft.internal.PlatformApplication;
 import net.lax1dude.eaglercraft.internal.PlatformOpenGL;
-import net.lax1dude.eaglercraft.minecraft.MainMenuSkyboxTexture;
 import net.lax1dude.eaglercraft.opengl.WorldRenderer;
 import net.lax1dude.eaglercraft.sp.SingleplayerServerController;
 import net.lax1dude.eaglercraft.sp.gui.GuiScreenIntegratedServerBusy;
@@ -50,15 +50,6 @@ public class GuiMainMenu extends GuiScreen {
 	private String splashText;
 	private GuiButton buttonResetDemo;
 
-	/** Timer used to rotate the panorama, increases every tick. */
-	private float panoramaTimer;
-
-	/**
-	 * Texture allocated for the current viewport of the main menu's panorama
-	 * background.
-	 */
-	private static MainMenuSkyboxTexture viewportTexture = null;
-	private static MainMenuSkyboxTexture viewportTexture2 = null;
 
 	/**
 	 * The Object object utilized as a thread lock when performing non thread-safe
@@ -73,16 +64,6 @@ public class GuiMainMenu extends GuiScreen {
 			"textures/gui/title/minecraft.png");
 	private static final ResourceLocation field_194400_H = new ResourceLocation("textures/gui/title/edition.png");
 
-	/** An array of all the paths to the panorama pictures. */
-	private static final ResourceLocation[] TITLE_PANORAMA_PATHS = new ResourceLocation[] {
-			new ResourceLocation("textures/gui/title/background/panorama_0.png"),
-			new ResourceLocation("textures/gui/title/background/panorama_1.png"),
-			new ResourceLocation("textures/gui/title/background/panorama_2.png"),
-			new ResourceLocation("textures/gui/title/background/panorama_3.png"),
-			new ResourceLocation("textures/gui/title/background/panorama_4.png"),
-			new ResourceLocation("textures/gui/title/background/panorama_5.png") };
-	private ResourceLocation backgroundTexture = null;
-	private static ResourceLocation backgroundTexture2 = null;
 
 	private int field_193978_M;
 	private int field_193979_N;
@@ -152,10 +133,6 @@ public class GuiMainMenu extends GuiScreen {
 	 * beforehand.
 	 */
 	public void initGui() {
-		viewportTexture = new MainMenuSkyboxTexture(256, 256);
-		this.backgroundTexture = this.mc.getTextureManager().getDynamicTextureLocation("background", this.viewportTexture);
-		viewportTexture2 = new MainMenuSkyboxTexture(256, 256);
-		backgroundTexture2 = this.mc.getTextureManager().getDynamicTextureLocation("background", viewportTexture2);
 		this.field_193978_M = this.fontRendererObj.getStringWidth("Resources copyright Mojang AB");
 		this.field_193979_N = this.width - this.field_193978_M - 2;
 		Calendar calendar = Calendar.getInstance();
@@ -268,186 +245,10 @@ public class GuiMainMenu extends GuiScreen {
 	}
 
 	/**
-	 * Draws the main menu panorama
-	 */
-	private void drawPanorama(int mouseX, int mouseY, float partialTicks) {
-		Tessellator tessellator = Tessellator.getInstance();
-		WorldRenderer bufferbuilder = tessellator.getBuffer();
-		GlStateManager.matrixMode(5889);
-		GlStateManager.pushMatrix();
-		GlStateManager.loadIdentity();
-		GlStateManager.gluPerspective(120.0F, 1.0F, 0.05F, 10.0F);
-		GlStateManager.matrixMode(5888);
-		GlStateManager.pushMatrix();
-		GlStateManager.loadIdentity();
-		GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-		GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
-		GlStateManager.rotate(90.0F, 0.0F, 0.0F, 1.0F);
-		GlStateManager.enableBlend();
-		GlStateManager.disableAlpha();
-		GlStateManager.disableCull();
-		GlStateManager.depthMask(false);
-		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
-				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
-		byte b0 = 4;
-
-		for (int i = 0; i < b0 * b0; ++i) {
-			GlStateManager.pushMatrix();
-			float f = ((float) (i % b0) / (float) b0 - 0.5F) / 64.0F;
-			float f1 = ((float) (i / b0) / (float) b0 - 0.5F) / 64.0F;
-			float f2 = 0.0F;
-			GlStateManager.translate(f, f1, f2);
-			GlStateManager.rotate(MathHelper.sin(((float) this.panoramaTimer + partialTicks) / 400.0F) * 25.0F + 20.0F,
-					1.0F, 0.0F, 0.0F);
-			GlStateManager.rotate(-((float) this.panoramaTimer + partialTicks) * 0.1F, 0.0F, 1.0F, 0.0F);
-
-			for (int j = 0; j < 6; ++j) {
-				GlStateManager.pushMatrix();
-				if (j == 1) {
-					GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
-				}
-
-				if (j == 2) {
-					GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
-				}
-
-				if (j == 3) {
-					GlStateManager.rotate(-90.0F, 0.0F, 1.0F, 0.0F);
-				}
-
-				if (j == 4) {
-					GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
-				}
-
-				if (j == 5) {
-					GlStateManager.rotate(-90.0F, 1.0F, 0.0F, 0.0F);
-				}
-
-				this.mc.getTextureManager().bindTexture(TITLE_PANORAMA_PATHS[j]);
-
-				bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
-				int k = 255 / (i + 1);
-				float f3 = 0.0F;
-				bufferbuilder.pos(-1.0D, -1.0D, 1.0D).tex(0.0D, 0.0D).color(255, 255, 255, k).endVertex();
-				bufferbuilder.pos(1.0D, -1.0D, 1.0D).tex(1.0D, 0.0D).color(255, 255, 255, k).endVertex();
-				bufferbuilder.pos(1.0D, 1.0D, 1.0D).tex(1.0D, 1.0D).color(255, 255, 255, k).endVertex();
-				bufferbuilder.pos(-1.0D, 1.0D, 1.0D).tex(0.0D, 1.0D).color(255, 255, 255, k).endVertex();
-				tessellator.draw();
-				GlStateManager.popMatrix();
-			}
-
-			GlStateManager.popMatrix();
-			GlStateManager.colorMask(true, true, true, false);
-		}
-
-		bufferbuilder.setTranslation(0.0D, 0.0D, 0.0D);
-		GlStateManager.colorMask(true, true, true, true);
-		GlStateManager.matrixMode(5889);
-		GlStateManager.popMatrix();
-		GlStateManager.matrixMode(5888);
-		GlStateManager.popMatrix();
-		GlStateManager.depthMask(true);
-		GlStateManager.enableCull();
-		GlStateManager.enableDepth();
-	}
-
-	/**
-	 * Rotate and blurs the skybox view in the main menu
-	 */
-	private void rotateAndBlurSkybox() {
-		EaglercraftGPU.glTexParameteri(3553, 10241, 9729);
-		EaglercraftGPU.glTexParameteri(3553, 10240, 9729);
-		GlStateManager.enableBlend();
-		GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
-				RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
-		GlStateManager.colorMask(true, true, true, false);
-		Tessellator tessellator = Tessellator.getInstance();
-		WorldRenderer bufferbuilder = tessellator.getBuffer();
-		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
-		GlStateManager.disableAlpha();
-		int i = 3;
-
-		for (int j = 0; j < 3; ++j) {
-			float f = 1.0F / (float) (j + 1);
-			int k = this.width;
-			int l = this.height;
-			float f1 = (float) (j - 1) / 256.0F;
-			bufferbuilder.pos((double) k, (double) l, (double) this.zLevel).tex((double) (0.0F + f1), 1.0D)
-					.color(1.0F, 1.0F, 1.0F, f).endVertex();
-			bufferbuilder.pos((double) k, 0.0D, (double) this.zLevel).tex((double) (1.0F + f1), 1.0D)
-					.color(1.0F, 1.0F, 1.0F, f).endVertex();
-			bufferbuilder.pos(0.0D, 0.0D, (double) this.zLevel).tex((double) (1.0F + f1), 0.0D)
-					.color(1.0F, 1.0F, 1.0F, f).endVertex();
-			bufferbuilder.pos(0.0D, (double) l, (double) this.zLevel).tex((double) (0.0F + f1), 0.0D)
-					.color(1.0F, 1.0F, 1.0F, f).endVertex();
-		}
-
-		tessellator.draw();
-		GlStateManager.enableAlpha();
-		GlStateManager.colorMask(true, true, true, true);
-	}
-
-	/**
-	 * Renders the skybox in the main menu
-	 */
-	private void renderSkybox(int mouseX, int mouseY, float partialTicks) {
-		viewportTexture.bindFramebuffer();
-		GlStateManager.viewport(0, 0, 256, 256);
-		GlStateManager.clearColor(0.0f, 0.0f, 0.0f, 1.0f);
-		GlStateManager.clear(RealOpenGLEnums.GL_COLOR_BUFFER_BIT);
-		this.drawPanorama(mouseX, mouseY, partialTicks);
-		viewportTexture2.bindFramebuffer();
-		GlStateManager.clearColor(0.0f, 0.0f, 0.0f, 1.0f);
-		GlStateManager.clear(RealOpenGLEnums.GL_COLOR_BUFFER_BIT);
-		this.mc.getTextureManager().bindTexture(backgroundTexture);
-		this.rotateAndBlurSkybox();
-		viewportTexture.bindFramebuffer();
-		this.mc.getTextureManager().bindTexture(backgroundTexture2);
-		this.rotateAndBlurSkybox();
-		viewportTexture2.bindFramebuffer();
-		this.mc.getTextureManager().bindTexture(backgroundTexture);
-		this.rotateAndBlurSkybox();
-		viewportTexture.bindFramebuffer();
-		this.mc.getTextureManager().bindTexture(backgroundTexture2);
-		this.rotateAndBlurSkybox();
-		viewportTexture2.bindFramebuffer();
-		this.mc.getTextureManager().bindTexture(backgroundTexture);
-		this.rotateAndBlurSkybox();
-		viewportTexture.bindFramebuffer();
-		this.mc.getTextureManager().bindTexture(backgroundTexture2);
-		this.rotateAndBlurSkybox();
-
-		PlatformOpenGL._wglBindFramebuffer(0x8D40, null);
-		this.mc.getTextureManager().bindTexture(backgroundTexture);
-		
-		GlStateManager.viewport(0, 0, this.mc.displayWidth, this.mc.displayHeight);
-		float f = 120.0F / (float) (this.width > this.height ? this.width : this.height);
-		float f1 = (float) this.height * f / 256.0F;
-		float f2 = (float) this.width * f / 256.0F;
-		int i = this.width;
-		int j = this.height;
-		Tessellator tessellator = Tessellator.getInstance();
-		WorldRenderer bufferbuilder = tessellator.getBuffer();
-		bufferbuilder.begin(7, DefaultVertexFormats.POSITION_TEX_COLOR);
-		bufferbuilder.pos(0.0D, (double) j, (double) this.zLevel).tex((double) (0.5F - f1), (double) (0.5F + f2))
-				.color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-		bufferbuilder.pos((double) i, (double) j, (double) this.zLevel).tex((double) (0.5F - f1), (double) (0.5F - f2))
-				.color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-		bufferbuilder.pos((double) i, 0.0D, (double) this.zLevel).tex((double) (0.5F + f1), (double) (0.5F - f2))
-				.color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-		bufferbuilder.pos(0.0D, 0.0D, (double) this.zLevel).tex((double) (0.5F + f1), (double) (0.5F + f2))
-				.color(1.0F, 1.0F, 1.0F, 1.0F).endVertex();
-		tessellator.draw();
-	}
-
-	/**
 	 * Draws the screen and all the components in it.
 	 */
 	public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-		this.panoramaTimer += partialTicks;
-		GlStateManager.disableAlpha();
-		this.renderSkybox(mouseX, mouseY, partialTicks);
-		GlStateManager.enableAlpha();
+		MenuPanorama.draw(this.mc, this.width, this.height, 0, this.width, 0, this.height);
 		int i = 274;
 		int j = this.width / 2 - 137;
 		int k = 30;

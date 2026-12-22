@@ -466,8 +466,8 @@ async function initPlatformInput(inputImports) {
 		fullscreenQuery = window.matchMedia("(display-mode: fullscreen)");
 		keyboardLockSupported = !!(navigator.keyboard && navigator.keyboard.lock);
 		if(keyboardLockSupported) {
-			fullscreenQuery.addEventListener("change", /** @type {function(Event)} */ (currentEventListeners.fullscreenChange = function(evt) {
-				if(!fullscreenQuery.matches) {
+			document.addEventListener("fullscreenchange", /** @type {function(Event)} */ (currentEventListeners.fullscreenChange = function(evt) {
+				if(!isPageFullscreen()) {
 					navigator.keyboard.unlock();
 					lockKeys = false;
 				}
@@ -843,9 +843,28 @@ async function initPlatformInput(inputImports) {
 		return fullscreenSupported;
 	};
 
+	/**
+	 * @return {boolean}
+	 */
+	function isPageFullscreen() {
+		return !!document.fullscreenElement;
+	}
+
+	/**
+	 * Some of these calls answer with a promise, a refusal is not an error of the game
+	 * @param {*} promise
+	 */
+	function ignoreRefusal(promise) {
+		if(promise && typeof promise.catch === "function") {
+			promise.catch(function(ex) {
+				eagWarn("The browser refused a fullscreen request: {}", "" + ex);
+			});
+		}
+	}
+
 	function toggleFullscreenImpl() {
 		if(!fullscreenSupported) return;
-		if(fullscreenQuery.matches) {
+		if(isPageFullscreen()) {
 			if(keyboardLockSupported) {
 				try {
 					navigator.keyboard.unlock();
@@ -854,19 +873,20 @@ async function initPlatformInput(inputImports) {
 				lockKeys = false;
 			}
 			try {
-				document.exitFullscreen();
+				ignoreRefusal(document.exitFullscreen());
 			}catch(ex) {
 			}
 		}else {
 			if(keyboardLockSupported) {
 				try {
-					navigator.keyboard.lock();
+					ignoreRefusal(navigator.keyboard.lock());
 				}catch(ex) {
 				}
 				lockKeys = true;
 			}
 			try {
-				canvasElement.requestFullscreen();
+				// not only the canvas: "Click to continue" and the crash screens are drawn next to it
+				ignoreRefusal(parentElement.requestFullscreen());
 			}catch(ex) {
 			}
 		}
@@ -878,7 +898,7 @@ async function initPlatformInput(inputImports) {
 	 * @return {boolean}
 	 */
 	inputImports["isFullscreen"] = function() {
-		return fullscreenSupported && fullscreenQuery.matches;
+		return fullscreenSupported && (isPageFullscreen() || fullscreenQuery.matches);
 	};
 
 	function touchOpenDeviceKeyboard() {
@@ -1276,7 +1296,7 @@ async function initPlatformInput(inputImports) {
 				currentEventListeners.pointerlockerr = null;
 			}
 			if(currentEventListeners.fullscreenChange) {
-				fullscreenQuery.removeEventListener("change", /** @type {function(Event)} */ (currentEventListeners.fullscreenChange));
+				document.removeEventListener("fullscreenchange", /** @type {function(Event)} */ (currentEventListeners.fullscreenChange));
 				currentEventListeners.fullscreenChange = null;
 			}
 		}catch(ex) {

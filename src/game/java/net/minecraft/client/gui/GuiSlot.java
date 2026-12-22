@@ -237,6 +237,14 @@ public abstract class GuiSlot {
 			GlStateManager.disableFog();
 			Tessellator tessellator = Tessellator.getInstance();
 			WorldRenderer bufferbuilder = tessellator.getBuffer();
+			if (this.mc.world == null) {
+				// Eaglercraft Online: see-through list over the panorama
+				GuiScreen screen = this.mc.currentScreen;
+				if (screen != null && !eaglercraftonline.MenuPanorama.drawn) {
+					screen.drawBackground(0);
+				}
+				eaglercraftonline.MenuPanorama.fill(this.left, this.top, this.right, this.bottom, 0x66);
+			} else {
 			this.mc.getTextureManager().bindTexture(Gui.OPTIONS_BACKGROUND);
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			float f = 32.0F;
@@ -258,6 +266,7 @@ public abstract class GuiSlot {
 							(double) ((float) (this.top + (int) this.amountScrolled) / 32.0F))
 					.color(32, 32, 32, 255).endVertex();
 			tessellator.draw();
+			}
 			int k = this.left + this.width / 2 - this.getListWidth() / 2 + 2;
 			int l = this.top + 4 - (int) this.amountScrolled;
 
@@ -498,6 +507,11 @@ public abstract class GuiSlot {
 	 * Overlays the background to hide scrolled items
 	 */
 	protected void overlayBackground(int startY, int endY, int startAlpha, int endAlpha) {
+		if (this.mc.world == null && this.mc.currentScreen != null) {
+			eaglercraftonline.MenuPanorama.drawTinted(this.mc, this.mc.currentScreen.width, this.mc.currentScreen.height,
+					this.left, this.left + this.width, startY, endY);
+			return;
+		}
 		Tessellator tessellator = Tessellator.getInstance();
 		WorldRenderer bufferbuilder = tessellator.getBuffer();
 		this.mc.getTextureManager().bindTexture(Gui.OPTIONS_BACKGROUND);

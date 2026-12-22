@@ -25,8 +25,8 @@ What happens: "Import/Export" in Edit Profile does nothing.
 How to make it happen: Edit Profile, click it.
 Found in build: 1 (from the source: the screen is commented out)
 Real cause: u2 has no import/export screen for profiles.
-Fix, and commit:
-Tested again in build:
+Fix, and commit: the screens from our 1.8.8 (own file type, no relays), and both links open them.
+Tested again in build: 
 
 B-004 | open | can't join
 What happens: Java servers were asked at ws://java://address, so they never answered.
@@ -68,35 +68,51 @@ Real cause: packets.get(i) instead of get(i1).
 Fix, and commit: ServerConfigurationManager.
 Tested again in build:
 
-B-009 | open | mouse
+B-009 | fixed | mouse
 What happens: a browser without mouse lock would open the pause menu again and again; a refused lock moved the camera with a free mouse.
 How to make it happen: from the source.
 Found in build: from the source
 Real cause: the page script reported "not locked" and passed on movement.
 Fix, and commit: platformInput.js from 1.14.4, plus asking again while the click still counts, and "Click to continue".
-Tested again in build:
+Tested again in build: 5 and 6 (mouse tests M1 to M7, M10)
 
-B-010 | open | crash
+B-010 | fixed | crash
 What happens: when the browser takes the 3D context away the picture freezes.
 How to make it happen: WEBGL_lose_context.
 Found in build: from the source
 Real cause: the game went on without drawing.
 Fix, and commit: the world is saved and a screen says so, as 1.8.8 does. Crash screens got "Copy bug report".
-Tested again in build:
+Tested again in build: 5 (WEBGL_lose_context: message, world saved, mouse free, report kept)
 ```
 
-B-011 | open | visual
+B-011 | fixed | visual
 What happens: the text in a book can't be seen, and the book has a black square around it.
 How to make it happen: /give a book and quill, use it, type.
 Found in build: 4
 Real cause: split text was drawn with a colour that has no alpha; and alpha testing was still off after the HUD picture was drawn.
 Fix, and commit: FontRenderer.drawSplitString adds the alpha; EntityRenderer turns alpha testing on again.
-Tested again in build:
+Tested again in build: 6 (typed in a book: text shows, no black square)
 
-B-012 | open | input
+B-012 | fixed | input
 What happens: right-clicking a command block does nothing in your own world with cheats on.
 How to make it happen: creative, place a command block, right-click it.
 Found in build: 4
 Real cause: the client was never told its permission level when joining.
 Fix, and commit: ServerConfigurationManager sends it on join, as the original does.
+Tested again in build: 6 (screen opens and closes)
+
+B-013 | open | mouse
+What happens: F11 a second time does not always leave fullscreen. In fullscreen "Click to continue" and the crash screens can't be seen.
+How to make it happen: F11, F11. / F11, then refuse the lock.
+Found in build: 6
+Real cause: the page script asked a media query instead of the page's own fullscreen state, and only the picture went fullscreen, not the box with the messages.
+Fix, and commit: platformInput.js.
+Tested again in build:
+
+B-014 | open | memory
+What happens: every time the main menu opens it makes two new picture buffers and never frees the old ones.
+How to make it happen: open and close screens on the main menu many times, or resize the window.
+Found in build: 6 (from the source)
+Real cause: GuiMainMenu.initGui made new ones each time.
+Fix, and commit: MenuPanorama makes them once.
 Tested again in build:

@@ -452,7 +452,7 @@ public class GuiScreenEditProfile extends GuiScreen {
 				if(mx > 1 && my > 1 && mx < (w * 3 / 4) + 7 && my < 12) {
 					safeProfile();
 					EaglerProfile.save();
-					//mc.displayGuiScreen(new GuiScreenImportExportProfile(this));
+					mc.displayGuiScreen(new GuiScreenImportExportProfile(this));
 					mc.getSoundHandler().playSound(PositionedSoundRecord.create(new ResourceLocation("gui.button.press"), 1.0F));
 					return;
 				}

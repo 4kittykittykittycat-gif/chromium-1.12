@@ -66,7 +66,17 @@ public class GuiCredits extends GuiScreen {
 	protected void actionPerformed(GuiButton button) throws IOException {
 	}
 
+	/** Eaglercraft Online: the box is 345x230, smaller windows get a smaller box */
+	private float boxScale() {
+		return Math.min(1.0f, Math.min(this.width / 349.0f, this.height / 234.0f));
+	}
+
 	protected void mouseClicked(int par1, int par2, int par3) {
+		float scale = boxScale();
+		int width = (int) (this.width / scale);
+		int height = (int) (this.height / scale);
+		par1 = (int) (par1 / scale);
+		par2 = (int) (par2 / scale);
 		if (par3 == 0) {
 			int x = (width - 345) / 2;
 			int y = (height - 230) / 2;
@@ -86,7 +96,12 @@ public class GuiCredits extends GuiScreen {
 	public void drawScreen(int par1, int par2, float par3) {
 		super.drawScreen(0, 0, par3);
 		this.drawDefaultBackground();
-		mousey = par2;
+		float scale = boxScale();
+		int width = (int) (this.width / scale);
+		int height = (int) (this.height / scale);
+		mousey = (int) (par2 / scale);
+		GlStateManager.pushMatrix();
+		GlStateManager.scale(scale, scale, 1.0f);
 		int x = (width - 345) / 2;
 		int y = (height - 230) / 2;
 		this.mc.getTextureManager().bindTexture(creditsBck);
@@ -111,6 +126,7 @@ public class GuiCredits extends GuiScreen {
 		drawRect(x + 326, y + 27, x + 334, y + 220, 0x33000020);
 		drawRect(x + 326, y + 27 + offset, x + 334, y + 27 + (visibleLines * trackHeight / lines) + offset + 1,
 				0x66000000);
+		GlStateManager.popMatrix();
 	}
 
 	public void updateScreen() {

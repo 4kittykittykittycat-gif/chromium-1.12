@@ -50,6 +50,12 @@ public class ResourcePackRepository {
 			GameSettings settings) {
 		this.rprDefaultResourcePack = rprDefaultResourcePackIn;
 		this.rprMetadataSerializer = rprMetadataSerializerIn;
+		this.reconstruct(settings);
+	}
+
+	public void reconstruct(GameSettings settings) {
+		this.repositoryEntriesAll.clear();
+		this.repositoryEntries.clear();
 		this.updateRepositoryEntriesAll();
 		Iterator<String> iterator = settings.resourcePacks.iterator();
 
@@ -67,6 +73,7 @@ public class ResourcePackRepository {
 					iterator.remove();
 					LOGGER.warn("Removed selected resource pack {} because it's no longer compatible",
 							(Object) resourcepackrepository$entry.getResourcePackName());
+					break;
 				}
 			}
 		}
