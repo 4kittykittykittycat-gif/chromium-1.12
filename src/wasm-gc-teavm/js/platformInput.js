@@ -507,6 +507,8 @@ async function initPlatformInput(inputImports) {
 		eagInfo("Note: Detected game is embedded in body, some screens may be resized to window.visualViewport instead for a better mobile experience");
 	}
 
+	var lastFrameStart = 0.0;
+
 	function asyncRequestAnimationFrame() {
 		return new Promise(function(resolve) {
 			if(vsyncTimeout !== -1) {
@@ -519,6 +521,7 @@ async function initPlatformInput(inputImports) {
 					document.removeEventListener("visibilitychange", done);
 					window.clearTimeout(vsyncTimeout);
 					vsyncTimeout = -1;
+					lastFrameStart = performance.now();
 					resolve();
 				}
 			};
@@ -527,9 +530,24 @@ async function initPlatformInput(inputImports) {
 			// A hidden tab gets no frames at all, so hiding it ends the wait.
 			vsyncTimeout = window.setTimeout(done, 1000);
 			document.addEventListener("visibilitychange", done);
-			window.requestAnimationFrame(done);
+			if(performance.now() - lastFrameStart > 20.0) {
+				// After a slow frame the next one is due at once, and frames go before everything else: the browser would
+				// never get to its other work, like giving back the memory of shown frames. That goes first now.
+				const next = function() {
+					window.requestAnimationFrame(done);
+				};
+				const sched = window["scheduler"];
+				if(sched && (typeof sched["postTask"] === "function")) {
+					sched["postTask"](next, { "priority": "background" });
+				}else {
+					window.setTimeout(next, 0);
+				}
+			}else {
+				window.requestAnimationFrame(done);
+			}
 		});
 	}
+
 
 	var browserTurnAskedAt = -1.0;
 	var browserSlowUntil = -1.0;
