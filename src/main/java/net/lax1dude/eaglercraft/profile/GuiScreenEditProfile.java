@@ -40,6 +40,7 @@ public class GuiScreenEditProfile extends GuiScreen {
 	private GuiTextField usernameField;
 
 	private boolean dropDownOpen = false;
+	private GuiButton eoAddSkin, eoClearSkin;
 	private String[] dropDownOptions;
 	private int slotsVisible = 0;
 	protected int selectedSlot = 0;
@@ -71,7 +72,6 @@ public class GuiScreenEditProfile extends GuiScreen {
 		buttonList.add(new GuiButton(0, width / 2 - 100, doneY, I18n.format("gui.done")));
 		// Eaglercraft Online: right under Done, same size (as in 1.14.4)
 		buttonList.add(new GuiButton(20, width / 2 - 100, doneY + 24, "Sign in with Microsoft"));
-		GuiButton eoAddSkin, eoClearSkin;
 		buttonList.add(eoAddSkin = new GuiButton(1, width / 2 - 21, height / 6 + 110, 71, 20, I18n.format("editProfile.addSkin")));
 		buttonList.add(eoClearSkin = new GuiButton(2, width / 2 - 21 + 71, height / 6 + 110, 72, 20, I18n.format("editProfile.clearSkin")));
 		// an account with its own skin (Java, or the launcher's profile) keeps that skin and name
@@ -352,7 +352,30 @@ public class GuiScreenEditProfile extends GuiScreen {
 		}
 	}
 
+	/** The account's name and skin can arrive while this screen is open: show them, and don't let Done undo them */
+	private void followAccount() {
+		if (eaglercraftonline.EaglercraftOnlineAccounts.nameLocked()) {
+			if (!usernameField.getText().equals(EaglerProfile.getName())) {
+				usernameField.setText(EaglerProfile.getName());
+			}
+			usernameField.setEnabled(false);
+			usernameField.setFocused(false);
+		}
+		if (eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) {
+			eoAddSkin.enabled = false;
+			eoClearSkin.enabled = false;
+			dropDownOpen = false;
+			newSkinWaitSteveOrAlex = false;
+			int slot = EaglerProfile.presetSkinId == -1 ? EaglerProfile.customSkinId : (EaglerProfile.presetSkinId + EaglerProfile.customSkins.size());
+			if (slot != selectedSlot || (slot < EaglerProfile.customSkins.size() && !EaglerProfile.customSkins.get(slot).name.equals(dropDownOptions[slot]))) {
+				updateOptions();
+				selectedSlot = slot;
+			}
+		}
+	}
+
 	public void updateScreen() {
+		followAccount();
 		usernameField.updateCursorCounter();
 		if(EagRuntime.fileChooserHasResult()) {
 			FileChooserResult result = EagRuntime.getFileChooserResult();
@@ -430,6 +453,7 @@ public class GuiScreenEditProfile extends GuiScreen {
 		text = text.replaceAll("[^A-Za-z0-9]", "_");
 		usernameField.updateText(text);
 		
+		if(eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) return;
 		if(k == 200 && selectedSlot > 0) {
 			--selectedSlot;
 			scrollPos = selectedSlot - 2;
@@ -496,7 +520,7 @@ public class GuiScreenEditProfile extends GuiScreen {
 					}
 				}
 				return;
-			}else if(selectedSlot < EaglerProfile.customSkins.size()) {
+			}else if(selectedSlot < EaglerProfile.customSkins.size() && !eaglercraftonline.EaglercraftOnlineAccounts.skinLocked()) {
 				skinX = width / 2 - 120;
 				skinY = height / 6 + 18;
 				int skinWidth = 80;

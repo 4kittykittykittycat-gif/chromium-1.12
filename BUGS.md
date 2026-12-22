@@ -445,18 +445,26 @@ Real cause: a new render distance counted the chunks from where the player stand
 Fix, and commit: both count from the noted place. Twice a second the server also looks whether the chunks around every player are there, loads them if not and writes it to the log (ChunkWatch).
 Tested again in build: 54 (the same steps, the row is there)
 
-B-056 | open | crash
+B-056 | fixed | crash
 What happens: with the game paused (or in any menu over the world) on a computer with a slow graphics card, memory grows until the page stops answering and the tab crashes: 2700 frames and 4.2 GB after a few minutes.
 How to make it happen: software graphics, render distance 8, Fancy, open a world, press Escape, wait.
 Found in build: 54 (it was there before too)
 Real cause: a paused game makes its frames quickly, but the graphics card still has to draw the whole world behind the menu. Nothing made the game wait for the card. B-053 only made it wait for the browser.
 Fix, and commit: the game asks the graphics card how far it is, and never lets more than two frames wait.
-Tested again in build: -
+Tested again in build: 55 (three minutes paused at render distance 8: flat at 0.6 GB; VSync off flat too)
 
-B-057 | open | slow
+B-057 | fixed | slow
 What happens: a single player world keeps one processor core 100 % busy, also while the game is paused. Weak laptops get hot, and the game itself gets less of the processor.
 How to make it happen: open any world, press Escape, look at the browser's task manager.
 Found in build: 54 (it was there before too, in Peyton's code as well)
 Real cause: the world server asked all the time whether it is time for the next tick yet.
 Fix, and commit: it sleeps until the next tick is due; a message from the game wakes it up.
+Tested again in build: 55 (7 % while playing, 0 % paused, 20 ticks a second)
+
+B-058 | open | wrong
+What happens: started from the launcher with a Java account, the player gets a random standard skin instead of his own.
+How to make it happen: new browser profile, start the game in the launcher's frame with an account that has a skin, press Done on the first screen.
+Found in build: 55
+Real cause: the first screen opens before the skin arrives and remembers the old choice; Done puts that back. The arrow keys could also change the locked skin.
+Fix, and commit: the screen follows the account while it is open, and a locked skin can't be changed there.
 Tested again in build: -
