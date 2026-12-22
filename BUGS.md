@@ -221,13 +221,13 @@ Real cause: red and blue were swapped after every pattern instead of once at the
 Fix, and commit: LayeredColorMaskTexture.
 Tested again in build: 18 (three banners and a shield)
 
-B-028 | open | can't join
+B-028 | fixed | can't join
 What happens: on a real Java server boats, TNT, polar bears, horses, llamas, end crystals, fishing hooks and potion clouds get wrong or no data (u3 list: "Fixed multiplayer boats, TNT, polar bears, horses, llama's and shields"). In your own world TNT with a long fuse disappears after 4 seconds.
 How to make it happen: /summon tnt ~ ~ ~4 {Fuse:32000}, wait 7 seconds.
 Found in build: 16
 Real cause: 20 of the 115 hand-written data numbers were not the ones of 1.12.2, and two keys with the same number didn't count as equal, so the client missed every change.
 Fix, and commit: all numbers checked against the class order; DataParameter compares by number.
-Tested again in build:
+Tested again in build: 18 and 19 (long-fuse TNT stays; boat, TNT, polar bear, horse, llama, slime and a blocking player from a Java 1.12.2 protocol server)
 
 B-029 | fixed | visual
 What happens: glowing entities have no outline.
@@ -237,26 +237,26 @@ Real cause: never made in u2, the original uses a post-processing shader.
 Fix, and commit: GlowOutline draws it with two off-screen pictures.
 Tested again in build: 18 (mobs, TNT, the player, a red team)
 
-B-030 | open | can't join
+B-030 | fixed | can't join
 What happens: a Java server with its own port, typed without java://, is joined on port 25565 instead.
 How to make it happen: Direct Connect, host:25570.
 Found in build: 18
 Real cause: wispcraft.js kept only the host name when it fell back to Java.
 Fix, and commit: it keeps the port.
-Tested again in build:
+Tested again in build: 19
 
-B-031 | open | can't join
+B-031 | fixed | can't join
 What happens: when a Java server stops or the connection breaks, the game goes on as if nothing happened, for ever.
 How to make it happen: join a server, stop the server.
 Found in build: 18
 Real cause: wispcraft.js stopped reading without telling the game.
 Fix, and commit: it closes the game's side too.
-Tested again in build:
+Tested again in build: 18 with the new page script ("Connection Lost" within 4 seconds)
 
-B-032 | open | small
+B-032 | fixed | small
 What happens: joining an offline server or one on another version says "Handshake timed out", "Connection Refused" or "Are you sure this is an eagler 1.12 server?".
 How to make it happen: Direct Connect to a closed port.
 Found in build: 18
 Real cause: the messages are meant for Eaglercraft servers.
 Fix, and commit: one clear message; a kick text from the server (such as "Outdated client") is shown as it is.
-Tested again in build:
+Tested again in build: 19

@@ -17,19 +17,19 @@ What browsers do, and it can't be changed:
 
 | # | Do this | Must happen |
 |---|---|---|
-| M1 | Press Escape while playing | The pause menu opens, the mouse is free, the camera stands still |
-| M2 | Escape, then click "Back to Game" right away | Back in the game. The mouse locks by itself or on the next click. No error, no second pause menu |
-| M3 | Escape and back, 20 times fast | Never stuck, never spinning, no crash |
-| M4 | Open and close inventory, chat, chest, sign, book, 20 times | Mouse free inside, locked again after, and **no** pause menu pops up |
-| M5 | Die, look at the death screen, respawn | The death screen stays. Freeing the mouse there must not count as Escape. The mouse locks after respawning |
-| M6 | Alt+Tab or switch browser tab while playing, then return | The game pauses, no key stays pressed, one click locks again |
-| M7 | Hold W, open the inventory, let go of W, close it | You don't keep walking |
-| M8 | Go in and out of fullscreen while playing and in a menu | Mouse right both times, picture fills the screen, clicks land where the cursor is |
+| M1 | Press Escape while playing | The pause menu opens, the mouse is free, the camera stands still **passed (build 5)** |
+| M2 | Escape, then click "Back to Game" right away | Back in the game. The mouse locks by itself or on the next click. No error, no second pause menu **passed (5)** |
+| M3 | Escape and back, 20 times fast | Never stuck, never spinning, no crash **passed (5)** |
+| M4 | Open and close inventory, chat, chest, sign, book, 20 times | Mouse free inside, locked again after, and **no** pause menu pops up **passed (6)** |
+| M5 | Die, look at the death screen, respawn | The death screen stays. Freeing the mouse there must not count as Escape. The mouse locks after respawning **passed (5)** |
+| M6 | Alt+Tab or switch browser tab while playing, then return | The game pauses, no key stays pressed, one click locks again **passed (5)** |
+| M7 | Hold W, open the inventory, let go of W, close it | You don't keep walking **passed (5)** |
+| M8 | Go in and out of fullscreen while playing and in a menu | Mouse right both times, picture fills the screen, clicks land where the cursor is **passed (8, B-013)** |
 | M9 | Get kicked, lose the connection, change dimension, or crash while locked | The mouse is free on the next screen |
-| M10 | Refuse the lock | The game says "Click to continue". It doesn't freeze or ask every frame |
+| M10 | Refuse the lock | The game says "Click to continue". It doesn't freeze or ask every frame **passed (5)** |
 | M11 | Browser without raw mouse movement, or without any mouse lock | Uses a normal lock, or shows a clear message. No crash at start |
 | M12 | Move the mouse slowly, fast, and right after locking | No jumps, right sensitivity, also at 125% and 150% screen scaling |
-| M13 | Click, right click, middle click, and scroll while locked | All work, and scrolling moves one slot per notch |
+| M13 | Click, right click, middle click, and scroll while locked | All work, and scrolling moves one slot per notch **passed (6)** |
 
 **How to test it here:** a fake Escape from Playwright may not free the mouse like a real one. So also free it from the page with `document.exitPointerLock()`, and make `requestPointerLock()` fail with a `SecurityError` for 1.3 seconds afterwards, like Chrome does. Run all of the above both ways. How the mouse *feels* needs a real computer, so give maz_35 a list of the 5 things to try.
 
@@ -37,20 +37,20 @@ What browsers do, and it can't be changed:
 
 - [ ] No key stays stuck after losing focus, switching tabs, or opening a menu.
 - [ ] Ctrl+W closes the tab and a page can't always block it. Sprint must also work without Ctrl (double-tap W), and leaving while in a world asks first. In fullscreen, use the browser's keyboard lock where it exists.
-- [ ] F1, F3, F5, F11, Tab, Space, Backspace, `/` and the arrow keys do the game's thing and don't reload or scroll the page.
+- [x] F1, F3, F5, F11, Tab, Space, Backspace, `/` and the arrow keys do the game's thing and don't reload or scroll the page. **passed (8)**
 - [ ] Copy and paste work in chat, server address and sign-in boxes.
 - [ ] Typing works with other keyboard layouts and accents.
 - [ ] The keyboard works right after loading, without clicking around first, also when the game is in the launcher's frame.
 
 ## 3. Worlds (losing one is the worst bug there is)
 
-- [ ] Saves by itself while playing, not only on "Save and Quit".
-- [ ] Close the tab without saving, then reopen: only the last moments may be missing, the world still opens.
+- [x] Saves by itself while playing, not only on "Save and Quit". **passed (16)**
+- [x] Close the tab without saving, then reopen: only the last moments may be missing, the world still opens. **passed (16, browser killed)**
 - [ ] Kill the browser in the middle of a save: the world still opens.
 - [ ] The inventory, ender chest, player position, time and the Nether and End are all kept.
 - [ ] Storage full: a clear message, no broken world.
 - [ ] Private window or blocked storage: a warning before playing that worlds won't be kept.
-- [ ] Same world opened in two tabs: the second one is refused.
+- [x] Same world opened in two tabs: the second one is refused. **passed (10, B-020)**
 - [ ] Export and import a world, also a big one. An imported world opens.
 - [ ] Chunks don't reset to their old state or come back empty.
 - [ ] A broken world gives an error screen and doesn't stop the game from starting.
@@ -59,8 +59,8 @@ What browsers do, and it can't be changed:
 ## 4. Crashes and freezes
 
 - [ ] Starts the second, third and tenth time, with settings saved before.
-- [ ] Damaged settings file: goes back to defaults, doesn't crash.
-- [ ] The graphics context gets lost (force it with `WEBGL_lose_context`): recovers or shows a clear message, and the world is saved.
+- [x] Damaged settings file: goes back to defaults, doesn't crash. **passed (7)**
+- [x] The graphics context gets lost (force it with `WEBGL_lose_context`): recovers or shows a clear message, and the world is saved. **passed (5)**
 - [ ] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world.
 - [ ] No memory leak from changing dimension, rejoining worlds, or reloading resource packs.
 - [ ] Out of memory: a clear message, not a frozen picture.
@@ -98,11 +98,11 @@ What browsers do, and it can't be changed:
 
 ## 8. Online
 
-- [ ] Wrong address, server offline, wrong version, kick and lost connection each show a clear message and lead back to the menu.
-- [ ] The server sees the right version (340).
-- [ ] Leave and join 10 times: no leftover players, titles, boss bars or chat from the last server.
+- [x] Wrong address, server offline, wrong version, kick and lost connection each show a clear message and lead back to the menu. **passed (19, B-031, B-032)**
+- [x] The server sees the right version (340). **passed (19)**
+- [x] Leave and join 10 times: no leftover players, titles, boss bars or chat from the last server. **passed (19)**
 - [ ] Servers with a resource pack: accept, decline and a failed download.
-- [ ] Closing a realm doesn't throw the host out of the world.
+- [x] Closing a realm doesn't throw the host out of the world. **passed (4)**
 - [ ] In Secure Mode, position corrections stay at a few a second, never one per packet.
 
 ## 9. Speed
