@@ -61,7 +61,7 @@ What browsers do, and it can't be changed:
 - [ ] Starts the second, third and tenth time, with settings saved before.
 - [x] Damaged settings file: goes back to defaults, doesn't crash. **passed (7)**
 - [x] The graphics context gets lost (force it with `WEBGL_lose_context`): recovers or shows a clear message, and the world is saved. **passed (5)**
-- [ ] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world.
+- [ ] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world. **about 8 minutes hidden: no freeze, 20 ticks a second (25); the full 10 minutes still to run**
 - [ ] No memory leak from changing dimension, rejoining worlds, or reloading resource packs.
 - [ ] Out of memory: a clear message, not a frozen picture.
 - [ ] The singleplayer server crashes: error screen, back to the menu, and you can open a world again.
@@ -83,9 +83,9 @@ What browsers do, and it can't be changed:
 
 ## 6. Sound
 
-- [ ] Sound starts after the first click, with no error before it.
-- [ ] No crackling, no doubled sounds, no sound stuck after leaving a world.
-- [ ] Volume sliders work, including master, and stay after a restart.
+- [x] Sound starts after the first click, with no error before it. **passed (25, 27)**
+- [x] No crackling, no doubled sounds, no sound stuck after leaving a world. **passed (27, crackling: maz_35 listens)**
+- [x] Volume sliders work, including master, and stay after a restart. **passed (25)**
 - [ ] Quiet when the tab is in the background, and normal after.
 
 ## 7. Game rules and commands
@@ -103,7 +103,7 @@ What browsers do, and it can't be changed:
 - [x] Leave and join 10 times: no leftover players, titles, boss bars or chat from the last server. **passed (19)**
 - [ ] Servers with a resource pack: accept, decline and a failed download. **accept passed (18); decline and failed download: not tested**
 - [x] Closing a realm doesn't throw the host out of the world. **passed (4)**
-- [ ] In Secure Mode, position corrections stay at a few a second, never one per packet.
+- [x] In Secure Mode, position corrections stay at a few a second, never one per packet. **passed (27, at most 5 a second)**
 
 ## 9. Speed
 

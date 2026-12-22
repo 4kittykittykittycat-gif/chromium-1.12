@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import java.util.Map;
 import net.lax1dude.eaglercraft.EaglercraftUUID;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.opengl.RealOpenGLEnums;
 
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -129,7 +130,15 @@ public class TileEntitySkullRenderer extends TileEntitySpecialRenderer<TileEntit
 		GlStateManager.enableRescaleNormal();
 		GlStateManager.scale(-1.0F, -1.0F, 1.0F);
 		GlStateManager.enableAlpha();
+		if (skullType == 3) {
+			GlStateManager.enableBlend();
+			GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
+					RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
+		}
 		modelbase.render((Entity) null, animateTicks, 0.0F, 0.0F, p_188190_5_, 0.0F, 0.0625F);
+		if (skullType == 3) {
+			GlStateManager.disableBlend();
+		}
 		GlStateManager.popMatrix();
 
 		if (destroyStage >= 0) {

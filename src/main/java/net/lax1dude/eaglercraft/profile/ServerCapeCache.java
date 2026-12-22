@@ -116,7 +116,7 @@ public class ServerCapeCache {
 	public ServerCapeCache(NetHandlerPlayClient netHandler, TextureManager textureManager) {
 		this.netHandler = netHandler;
 		this.textureManager = textureManager;
-		this.clientPlayerId = EaglerProfile.getPlayerUUID();
+		this.clientPlayerId = netHandler.getGameProfile().getId();
 		reloadClientPlayerCape();
 	}
 	

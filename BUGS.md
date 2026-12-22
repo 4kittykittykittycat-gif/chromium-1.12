@@ -3,7 +3,7 @@
 Format and rules: fixed only when repeated in a new build and gone.
 
 ```
-B-001 | open | small
+B-001 | not planned | small
 What happens: resource packs with OptiFine-format custom items (CIT) show the normal items.
 How to make it happen: use a pack with assets/minecraft/optifine/cit.
 Found in build: from the source, when the OptiFine code was taken out.
@@ -12,13 +12,13 @@ Fix, and commit: none planned; would need our own implementation. 1.14.4 doesn't
 Tested again in build:
 ```
 ```
-B-002 | open | small
+B-002 | fixed | small
 What happens: a crash trace shows numbers instead of Java names ("Could not load deobfuscator" in the console).
 How to make it happen: any start of build 1 or 4, look at the console.
 Found in build: 1
 Real cause: classes.wasm-deobfuscator.wasm came from 1.8.8, which is on another TeaVM version.
 Fix, and commit: the build takes it out of this TeaVM version's own jar.
-Tested again in build:
+Tested again in build: 27
 
 B-003 | fixed | visual
 What happens: "Import/Export" in Edit Profile does nothing.
@@ -28,45 +28,45 @@ Real cause: u2 has no import/export screen for profiles.
 Fix, and commit: the screens from our 1.8.8 (own file type, no relays), and both links open them.
 Tested again in build: 7 (exported, changed, imported back)
 
-B-004 | open | can't join
+B-004 | fixed | can't join
 What happens: Java servers were asked at ws://java://address, so they never answered.
 How to make it happen: Multiplayer with a Top server, look at the console.
 Found in build: 4
 Real cause: AddressResolver didn't know java://.
 Fix, and commit: java:// is kept as it is.
-Tested again in build:
+Tested again in build: 18, 19
 
-B-005 | open | small
+B-005 | fixed | small
 What happens: hosting a realm waited 5 seconds and always went through the region instead of straight to the hub.
 How to make it happen: open a realm.
 Found in build: 4 (1.8.8 has the same)
 Real cause: Wispcraft's WebSocket wrapper never reports the hub's socket as open; our script used the wrapper.
 Fix, and commit: our script keeps the browser's own WebSocket.
-Tested again in build:
+Tested again in build: 27
 
-B-006 | open | small
+B-006 | fixed | small
 What happens: "left the game" is shown twice when a guest is kicked, banned or leaves.
 How to make it happen: kick a guest in Players & Bans.
 Found in build: 4
 Real cause: the closed channel reports the player gone a second time.
 Fix, and commit: NetHandlerPlayServer.onDisconnect runs once.
-Tested again in build:
+Tested again in build: 27
 
-B-007 | open | small
+B-007 | fixed | small
 What happens: chat hover text is sent as a Java object's name instead of text, so other clients can't read it.
 How to make it happen: a guest says something; look at the packet.
 Found in build: 4
 Real cause: Style's saving put the object into the JSON as it was.
 Fix, and commit: saved as a text component.
-Tested again in build:
+Tested again in build: 27
 
-B-008 | open | crash
+B-008 | fixed | crash
 What happens: a scoreboard with more than one line in a display slot would send the wrong packets to a joining player (or fail).
 How to make it happen: from the source: sendScoreboard used the outer loop's number.
 Found in build: from the source
 Real cause: packets.get(i) instead of get(i1).
 Fix, and commit: ServerConfigurationManager.
-Tested again in build:
+Tested again in build: 27
 
 B-009 | fixed | mouse
 What happens: a browser without mouse lock would open the pause menu again and again; a refused lock moved the camera with a free mouse.
@@ -109,13 +109,13 @@ Real cause: the page script asked a media query instead of the page's own fullsc
 Fix, and commit: platformInput.js.
 Tested again in build: 8 (F11 on and off, message box is inside the fullscreen part)
 
-B-014 | open | memory
+B-014 | fixed | memory
 What happens: every time the main menu opens it makes two new picture buffers and never frees the old ones.
 How to make it happen: open and close screens on the main menu many times, or resize the window.
 Found in build: 6 (from the source)
 Real cause: GuiMainMenu.initGui made new ones each time.
 Fix, and commit: MenuPanorama makes them once.
-Tested again in build:
+Tested again in build: 27
 
 B-015 | fixed | small
 What happens: choosing another language changes nothing, the game stays English.
@@ -125,21 +125,21 @@ Real cause: u2 lists 75 languages but only has the English file, and the codes w
 Fix, and commit: the translations from our 1.8.8, only the lines that are the same in 1.12.2. New 1.12 things stay English.
 Tested again in build: 8 (German, Arabic, kept after a reload)
 
-B-016 | open | crash
+B-016 | fixed | crash
 What happens: importing a damaged profile backup crashes the game. Our 1.8.8 has the same code.
 How to make it happen: Edit Profile, Import/Export, Import, choose a .epk that was cut off.
 Found in build: 7
 Real cause: the importer closes a reader that was never made.
 Fix, and commit: ProfileImporter checks for it, so the "import failed" screen shows.
-Tested again in build:
+Tested again in build: 27
 
-B-017 | open | small
+B-017 | fixed | small
 What happens: links on Edit Profile, notifications and Options make no click sound, the log says "Unable to play unknown soundEvent".
 How to make it happen: Edit Profile, Import/Export.
 Found in build: 7
 Real cause: they used the 1.8 name gui.button.press, 1.12 has ui.button.click.
 Fix, and commit: the new name everywhere.
-Tested again in build:
+Tested again in build: 27
 
 B-018 | fixed | worlds
 What happens: a world can't be downloaded. Edit World only has "Open Folder", which does nothing.
@@ -301,10 +301,18 @@ Real cause: the same text was used for "refused" and "not possible".
 Fix, and commit: a text that says so and names browsers that work.
 Tested again in build: 25
 
-B-038 | open | crash
+B-038 | fixed | crash
 What happens: every reload of the page keeps the whole old game in memory; after a few reloads the tab runs out of memory and crashes.
 How to make it happen: open a world, save and quit, reload; repeat 3 to 5 times.
 Found in build: 25
 Real cause: Chrome never lets go of a wasm call that waits for a promise (the wait for the next frame), also after its page is gone.
 Fix, and commit: the waiting calls are ended when the page closes, without saving a crash report for it.
+Tested again in build: 27
+
+B-039 | open | small
+What happens: half see-through parts of your own skin are missing in the world, Edit Profile shows them (u3 list: "transparent skins").
+How to make it happen: add a skin with a half see-through hat, open a world, press F5.
+Found in build: 27
+Real cause: the game compared your skin with the wrong player ID in your own world, so it came back from the server, which only keeps on/off; and players were drawn without blending.
+Fix, and commit: ServerSkinCache and ServerCapeCache use the ID from the login; RenderPlayer and TileEntitySkullRenderer blend as vanilla does.
 Tested again in build:

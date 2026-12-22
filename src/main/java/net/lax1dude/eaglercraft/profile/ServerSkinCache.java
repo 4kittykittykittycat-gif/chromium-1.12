@@ -147,7 +147,7 @@ public class ServerSkinCache {
 	public ServerSkinCache(NetHandlerPlayClient netHandler, TextureManager textureManager) {
 		this.netHandler = netHandler;
 		this.textureManager = textureManager;
-		this.clientPlayerId = EaglerProfile.getPlayerUUID();
+		this.clientPlayerId = netHandler.getGameProfile().getId();
 		reloadClientPlayerSkin();
 	}
 

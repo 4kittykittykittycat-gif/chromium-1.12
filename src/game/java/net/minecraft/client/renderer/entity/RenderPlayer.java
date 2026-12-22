@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.opengl.RealOpenGLEnums;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.model.ModelBase;
 import net.minecraft.client.model.ModelBiped;
@@ -69,7 +70,11 @@ public class RenderPlayer extends RenderLivingBase<AbstractClientPlayer> {
 			}
 
 			this.setModelVisibilities(entity);
+			GlStateManager.enableBlend();
+			GlStateManager.tryBlendFuncSeparate(RealOpenGLEnums.GL_SRC_ALPHA, RealOpenGLEnums.GL_ONE_MINUS_SRC_ALPHA,
+					RealOpenGLEnums.GL_ONE, RealOpenGLEnums.GL_ZERO);
 			super.doRender(entity, x, d0, z, entityYaw, partialTicks);
+			GlStateManager.disableBlend();
 		}
 	}
 
