@@ -1,6 +1,5 @@
 package net.minecraft.client.util;
 
-import com.carrotsearch.hppc.IntHashSet;
 import com.carrotsearch.hppc.IntArrayList;
 import com.carrotsearch.hppc.IntIntHashMap;
 import com.carrotsearch.hppc.IntIntMap;
@@ -168,21 +167,15 @@ public class RecipeItemHelper {
 				Ingredient ingredient = this.field_194106_c.get(i);
 				IntArrayList list = ingredient.func_194139_b();
 				
-				for (int k = 0, l = list.size(); k < k; ++k) {
+				for (int k = 0, l = list.size(); k < l; ++k) {
 					int m = list.get(k);
-					if(!intcollection.contains(m)) {
+					if (RecipeItemHelper.this.func_194120_a(m) && !intcollection.contains(m)) {
 						intcollection.add(m);
 					}
 				}
 			}
-			
-			for(IntCursor cursor : intcollection) {
-				int i = cursor.value;
-				if (!RecipeItemHelper.this.func_194120_a(i)) {
-					intcollection.removeElement(i);
-				}
-			}
-			
+
+			intcollection.sort();
 			return intcollection.toArray();
 		}
 
@@ -215,7 +208,7 @@ public class RecipeItemHelper {
 						int i2 = this.field_194111_h.size();
 
 						if (i2 == i1) {
-							this.field_194111_h.removeElement(i2 - 1);
+							this.field_194111_h.removeAt(i2 - 1);
 						}
 					}
 

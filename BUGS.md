@@ -141,53 +141,53 @@ Real cause: they used the 1.8 name gui.button.press, 1.12 has ui.button.click.
 Fix, and commit: the new name everywhere.
 Tested again in build:
 
-B-018 | open | worlds
+B-018 | fixed | worlds
 What happens: a world can't be downloaded. Edit World only has "Open Folder", which does nothing.
 How to make it happen: Singleplayer, choose a world, Edit.
 Found in build: 8
 Real cause: u2 has the converters but no button and no server side for them.
 Fix, and commit: "Export EPK File" and "Convert to Vanilla" in Edit World. The EPK is marked as a 1.12.2 world so 1.8.8 doesn't open it by mistake.
-Tested again in build:
+Tested again in build: 11 (both files made; both open again)
 
-B-019 | open | crash
+B-019 | fixed | crash
 What happens: importing a file without a world in it, or a damaged one, crashes the singleplayer server or leaves half a world in the storage.
 How to make it happen: Create New World, import a .zip with only a text file.
 Found in build: 8 (from the source)
 Real cause: the converter reads the first name of an empty list; written files were never removed.
 Fix, and commit: a clear error, and the files of a failed import are removed.
-Tested again in build:
+Tested again in build: 15 (clear error, nothing left behind)
 
-B-020 | open | worlds
+B-020 | fixed | worlds
 What happens: the same world can be open in two tabs, and both write to it.
 How to make it happen: open a world, open the game in a second tab, open the same world.
 Found in build: 8
 Real cause: nothing checked for it.
 Fix, and commit: the page holds a browser lock for the open world (also for deleting one). The second tab says "World already open".
-Tested again in build:
+Tested again in build: 10 (second tab refused)
 
-B-021 | open | worlds
+B-021 | fixed | worlds
 What happens: importing a world fails with "Accessed Items before Bootstrap!" when no world was opened before it (also in the u3 list: "crash with importing worlds").
 How to make it happen: start the game, Singleplayer, export or import right away.
 Found in build: 10
 Real cause: the server worker loads the game's items only when a world starts.
 Fix, and commit: the worker loads them before it converts anything.
-Tested again in build:
+Tested again in build: 11
 
-B-022 | open | freeze
+B-022 | fixed | freeze
 What happens: importing a zip that was cut off (world or resource pack) hangs for ever. A resource pack made by some zip programs only gets its first file.
 How to make it happen: cut an exported world .zip in half, import it.
 Found in build: 11
 Real cause: the browser's zip reader answers 0 bytes at the end of a damaged file and the loops waited for more; the pack import closed the zip after a file with no size.
 Fix, and commit: SafeZipInputStream, used by both imports.
-Tested again in build:
+Tested again in build: 15
 
-B-023 | open | worlds
+B-023 | fixed | worlds
 What happens: deleting a world also deletes every world whose folder name starts the same way ("New World" also takes "New World 2").
 How to make it happen: make "w" and "w2", delete "w", open "w2".
 Found in build: 11 (from the source)
 Real cause: the page's folder listing compared only the start of the path, without the slash. For the same reason listing one folder without its subfolders gave nothing (vanilla export had no data and playerdata).
 Fix, and commit: the slash is added in the page script and the in-memory storage. Our 1.8.8 and 1.14.4 have the same code.
-Tested again in build:
+Tested again in build: 15 (all 634 files of "w2" still there after deleting "w")
 
 B-024 | open | small
 What happens: no advancement can be earned, none are kept, and recipes don't unlock from them.
@@ -203,4 +203,12 @@ How to make it happen: fill the browser's storage.
 Found in build: 11 (from the source)
 Real cause: the page script answered before the browser had really stored the file.
 Fix, and commit: it waits for the browser's "complete".
+Tested again in build:
+
+B-026 | open | input
+What happens: the recipe book marks every recipe as impossible, and clicking one never fills the grid (u3 list: "Fixed recipe book").
+How to make it happen: hold 10 logs, open the inventory and the recipe book.
+Found in build: 15
+Real cause: a loop with "k < k" never ran, so no ingredient was found; a list entry was removed by value instead of by position.
+Fix, and commit: RecipeItemHelper.
 Tested again in build:
