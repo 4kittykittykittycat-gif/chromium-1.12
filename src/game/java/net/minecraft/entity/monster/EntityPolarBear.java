@@ -35,7 +35,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.storage.loot.LootTableList;
 
 public class EntityPolarBear extends EntityAnimal {
-	private static final DataParameter<Boolean> IS_STANDING = EntityDataManager.<Boolean>createKey(68,
+	private static final DataParameter<Boolean> IS_STANDING = EntityDataManager.<Boolean>createKey(13,
 			DataSerializers.BOOLEAN);
 	private float clientSideStandAnimation0;
 	private float clientSideStandAnimation;

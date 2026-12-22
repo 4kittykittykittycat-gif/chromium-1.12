@@ -25,15 +25,15 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
 public class EntityAreaEffectCloud extends Entity {
-	private static final DataParameter<Float> RADIUS = EntityDataManager.<Float>createKey(8, DataSerializers.FLOAT);
-	private static final DataParameter<Integer> COLOR = EntityDataManager.<Integer>createKey(9, DataSerializers.VARINT);
-	private static final DataParameter<Boolean> IGNORE_RADIUS = EntityDataManager.<Boolean>createKey(10,
+	private static final DataParameter<Float> RADIUS = EntityDataManager.<Float>createKey(6, DataSerializers.FLOAT);
+	private static final DataParameter<Integer> COLOR = EntityDataManager.<Integer>createKey(7, DataSerializers.VARINT);
+	private static final DataParameter<Boolean> IGNORE_RADIUS = EntityDataManager.<Boolean>createKey(8,
 			DataSerializers.BOOLEAN);
-	private static final DataParameter<Integer> PARTICLE = EntityDataManager.<Integer>createKey(11,
+	private static final DataParameter<Integer> PARTICLE = EntityDataManager.<Integer>createKey(9,
 			DataSerializers.VARINT);
-	private static final DataParameter<Integer> PARTICLE_PARAM_1 = EntityDataManager.<Integer>createKey(12,
+	private static final DataParameter<Integer> PARTICLE_PARAM_1 = EntityDataManager.<Integer>createKey(10,
 			DataSerializers.VARINT);
-	private static final DataParameter<Integer> PARTICLE_PARAM_2 = EntityDataManager.<Integer>createKey(13,
+	private static final DataParameter<Integer> PARTICLE_PARAM_2 = EntityDataManager.<Integer>createKey(11,
 			DataSerializers.VARINT);
 	private PotionType potion;
 	private final List<PotionEffect> effects;

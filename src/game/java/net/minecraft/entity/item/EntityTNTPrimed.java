@@ -12,7 +12,7 @@ import net.minecraft.util.EnumParticleTypes;
 import net.minecraft.world.World;
 
 public class EntityTNTPrimed extends Entity {
-	private static final DataParameter<Integer> FUSE = EntityDataManager.<Integer>createKey(55, DataSerializers.VARINT);
+	private static final DataParameter<Integer> FUSE = EntityDataManager.<Integer>createKey(6, DataSerializers.VARINT);
 	@Nullable
 	private EntityLivingBase tntPlacedBy;
 

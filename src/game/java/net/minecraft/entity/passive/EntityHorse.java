@@ -30,9 +30,9 @@ import net.minecraft.world.storage.loot.LootTableList;
 public class EntityHorse extends AbstractHorse {
 	private static final EaglercraftUUID ARMOR_MODIFIER_UUID = EaglercraftUUID
 			.fromString("556E1665-8B10-40C8-8F9D-CF9B1667F295");
-	private static final DataParameter<Integer> HORSE_VARIANT = EntityDataManager.<Integer>createKey(88,
+	private static final DataParameter<Integer> HORSE_VARIANT = EntityDataManager.<Integer>createKey(15,
 			DataSerializers.VARINT);
-	private static final DataParameter<Integer> HORSE_ARMOR = EntityDataManager.<Integer>createKey(89,
+	private static final DataParameter<Integer> HORSE_ARMOR = EntityDataManager.<Integer>createKey(16,
 			DataSerializers.VARINT);
 	private static final String[] HORSE_TEXTURES = new String[] { "textures/entity/horse/horse_white.png",
 			"textures/entity/horse/horse_creamy.png", "textures/entity/horse/horse_chestnut.png",

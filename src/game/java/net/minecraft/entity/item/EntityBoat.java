@@ -36,17 +36,17 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class EntityBoat extends Entity {
-	private static final DataParameter<Integer> TIME_SINCE_HIT = EntityDataManager.<Integer>createKey(32,
+	private static final DataParameter<Integer> TIME_SINCE_HIT = EntityDataManager.<Integer>createKey(6,
 			DataSerializers.VARINT);
-	private static final DataParameter<Integer> FORWARD_DIRECTION = EntityDataManager.<Integer>createKey(33,
+	private static final DataParameter<Integer> FORWARD_DIRECTION = EntityDataManager.<Integer>createKey(7,
 			DataSerializers.VARINT);
-	private static final DataParameter<Float> DAMAGE_TAKEN = EntityDataManager.<Float>createKey(34,
+	private static final DataParameter<Float> DAMAGE_TAKEN = EntityDataManager.<Float>createKey(8,
 			DataSerializers.FLOAT);
-	private static final DataParameter<Integer> BOAT_TYPE = EntityDataManager.<Integer>createKey(35,
+	private static final DataParameter<Integer> BOAT_TYPE = EntityDataManager.<Integer>createKey(9,
 			DataSerializers.VARINT);
 	private static final DataParameter<Boolean>[] DATA_ID_PADDLE = new DataParameter[] {
-			EntityDataManager.createKey(36, DataSerializers.BOOLEAN),
-			EntityDataManager.createKey(37, DataSerializers.BOOLEAN) };
+			EntityDataManager.createKey(10, DataSerializers.BOOLEAN),
+			EntityDataManager.createKey(11, DataSerializers.BOOLEAN) };
 	private final float[] paddlePositions;
 
 	/** How much of current speed to retain. Value zero to one. */

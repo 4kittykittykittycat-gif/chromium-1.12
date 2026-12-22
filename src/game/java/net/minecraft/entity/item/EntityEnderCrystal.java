@@ -18,8 +18,8 @@ import net.minecraft.world.end.DragonFightManager;
 
 public class EntityEnderCrystal extends Entity {
 	private static final DataParameter<Optional<BlockPos>> BEAM_TARGET = EntityDataManager
-			.<Optional<BlockPos>>createKey(38, DataSerializers.OPTIONAL_BLOCK_POS);
-	private static final DataParameter<Boolean> SHOW_BOTTOM = EntityDataManager.<Boolean>createKey(39,
+			.<Optional<BlockPos>>createKey(6, DataSerializers.OPTIONAL_BLOCK_POS);
+	private static final DataParameter<Boolean> SHOW_BOTTOM = EntityDataManager.<Boolean>createKey(7,
 			DataSerializers.BOOLEAN);
 
 	/** Used to create the rotation animation when rendering the crystal. */

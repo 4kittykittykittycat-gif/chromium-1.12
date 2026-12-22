@@ -220,3 +220,11 @@ Found in build: 16
 Real cause: red and blue were swapped after every pattern instead of once at the end.
 Fix, and commit: LayeredColorMaskTexture.
 Tested again in build:
+
+B-028 | open | can't join
+What happens: on a real Java server boats, TNT, polar bears, horses, llamas, end crystals, fishing hooks and potion clouds get wrong or no data (u3 list: "Fixed multiplayer boats, TNT, polar bears, horses, llama's and shields"). In your own world TNT with a long fuse disappears after 4 seconds.
+How to make it happen: /summon tnt ~ ~ ~4 {Fuse:32000}, wait 7 seconds.
+Found in build: 16
+Real cause: 20 of the 115 hand-written data numbers were not the ones of 1.12.2, and two keys with the same number didn't count as equal, so the client missed every change.
+Fix, and commit: all numbers checked against the class order; DataParameter compares by number.
+Tested again in build:

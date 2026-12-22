@@ -48,11 +48,11 @@ import net.minecraft.world.World;
 import net.minecraft.world.storage.loot.LootTableList;
 
 public class EntityLlama extends AbstractChestHorse implements IRangedAttackMob {
-	private static final DataParameter<Integer> field_190720_bG = EntityDataManager.<Integer>createKey(90,
+	private static final DataParameter<Integer> field_190720_bG = EntityDataManager.<Integer>createKey(16,
 			DataSerializers.VARINT);
-	private static final DataParameter<Integer> field_190721_bH = EntityDataManager.<Integer>createKey(91,
+	private static final DataParameter<Integer> field_190721_bH = EntityDataManager.<Integer>createKey(17,
 			DataSerializers.VARINT);
-	private static final DataParameter<Integer> field_190722_bI = EntityDataManager.<Integer>createKey(92,
+	private static final DataParameter<Integer> field_190722_bI = EntityDataManager.<Integer>createKey(18,
 			DataSerializers.VARINT);
 	private boolean field_190723_bJ;
 	@Nullable

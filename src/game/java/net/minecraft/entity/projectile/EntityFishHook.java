@@ -32,7 +32,7 @@ import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.LootTableList;
 
 public class EntityFishHook extends Entity {
-	private static final DataParameter<Integer> DATA_HOOKED_ENTITY = EntityDataManager.<Integer>createKey(112,
+	private static final DataParameter<Integer> DATA_HOOKED_ENTITY = EntityDataManager.<Integer>createKey(6,
 			DataSerializers.VARINT);
 	private boolean inGround;
 	private int ticksInGround;

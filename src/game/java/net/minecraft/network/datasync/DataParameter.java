@@ -20,4 +20,18 @@ public class DataParameter<T> {
 	public void setSerializerID(int id) {
 		this.id = id;
 	}
+
+	/**
+	 * Keys read from a packet are new objects: the same number is the same key, or
+	 * the client misses every change
+	 */
+	@Override
+	public boolean equals(Object other) {
+		return this == other || (other instanceof DataParameter && this.id == ((DataParameter<?>) other).id);
+	}
+
+	@Override
+	public int hashCode() {
+		return this.id;
+	}
 }
