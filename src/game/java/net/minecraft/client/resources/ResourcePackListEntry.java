@@ -105,16 +105,17 @@ public abstract class ResourcePackListEntry implements GuiListExtended.IGuiListE
 			}
 		}
 
+		int textWidth = Math.max(40, Math.min(157, p_192634_4_ - 43));
 		int i1 = this.mc.fontRendererObj.getStringWidth(s);
 
-		if (i1 > 157) {
-			s = this.mc.fontRendererObj.trimStringToWidth(s, 157 - this.mc.fontRendererObj.getStringWidth("..."))
+		if (i1 > textWidth) {
+			s = this.mc.fontRendererObj.trimStringToWidth(s, textWidth - this.mc.fontRendererObj.getStringWidth("..."))
 					+ "...";
 		}
 
 		this.mc.fontRendererObj.drawStringWithShadow(s, (float) (p_192634_2_ + 32 + 2), (float) (p_192634_3_ + 1),
 				16777215);
-		List<String> list = this.mc.fontRendererObj.listFormattedStringToWidth(s1, 157);
+		List<String> list = this.mc.fontRendererObj.listFormattedStringToWidth(s1, textWidth);
 
 		for (int l = 0; l < 2 && l < list.size(); ++l) {
 			this.mc.fontRendererObj.drawStringWithShadow(list.get(l), (float) (p_192634_2_ + 32 + 2),

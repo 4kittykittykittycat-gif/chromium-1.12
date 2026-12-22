@@ -112,7 +112,7 @@ public class RealmsScreen extends GuiScreen {
 		this.drawDefaultBackground();
 		this.list.drawScreen(mx, my, pt);
 		this.drawCenteredString(this.fontRendererObj, "Realms", this.width / 2, 14, 0xFFFFFF);
-		this.drawCenteredString(this.fontRendererObj, "\u00a77Public realms from every version. Open your own from a world's pause menu.", this.width / 2, 28, 0xFFFFFF);
+		this.drawCenteredString(this.fontRendererObj, this.width < 412 ? "\u00a77Public realms. Open yours in a world's pause menu." : "\u00a77Public realms from every version. Open your own from a world's pause menu.", this.width / 2, 28, 0xFFFFFF);
 		if (this.entries.isEmpty()) {
 			this.drawCenteredString(this.fontRendererObj, "No public realms right now", this.width / 2, this.height / 2 - 16, 0xFFFFFF);
 			this.drawCenteredString(this.fontRendererObj, "\u00a77Got a code? Use Join with Code.", this.width / 2, this.height / 2, 0xFFFFFF);

@@ -109,7 +109,7 @@ public class GuiKeyBindingList extends GuiListExtended {
 				int p_192634_6_, int p_192634_7_, boolean p_192634_8_, float p_192634_9_) {
 			boolean flag = GuiKeyBindingList.this.controlsScreen.buttonId == this.keybinding;
 			GuiKeyBindingList.this.mc.fontRendererObj.drawString(this.keyDesc,
-					p_192634_2_ + 90 - GuiKeyBindingList.this.maxListLabelWidth,
+					Math.max(4, p_192634_2_ + 90 - GuiKeyBindingList.this.maxListLabelWidth),
 					p_192634_3_ + p_192634_5_ / 2 - GuiKeyBindingList.this.mc.fontRendererObj.FONT_HEIGHT / 2,
 					16777215);
 			this.btnReset.xPosition = p_192634_2_ + 190;

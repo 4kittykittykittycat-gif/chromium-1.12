@@ -284,3 +284,11 @@ Found in build: 22
 Real cause: the check was commented out in u2.
 Fix, and commit: switched on again; a screen warns before the world list.
 Tested again in build:
+
+B-036 | open | visual
+What happens: at 320x240 the version text runs into "Current Account", and the Realms subtitle, the Controls labels and both resource pack lists are cut off.
+How to make it happen: a 320x240 window.
+Found in build: 23
+Real cause: fixed widths.
+Fix, and commit: shorter texts and narrower lists in small windows.
+Tested again in build:

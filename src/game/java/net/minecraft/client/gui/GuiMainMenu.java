@@ -286,7 +286,7 @@ public class GuiMainMenu extends GuiScreen {
 		String acct = "Current Account: " + net.lax1dude.eaglercraft.profile.EaglerProfile.getName();
 		this.drawCenteredString(this.fontRendererObj, acct, this.width / 2, this.height / 4 + 48 + 72 + 12 + 26, 0xB070C0);
 
-		// one line at the bottom, or two when the window is too narrow for it and the copyright line
+		// one line at the bottom, shorter when the window is too narrow for it and the copyright line
 		String s = EaglercraftVersion.mainMenuStringA;
 		String by = EaglercraftVersion.mainMenuStringB;
 
@@ -297,8 +297,7 @@ public class GuiMainMenu extends GuiScreen {
 		if (this.fontRendererObj.getStringWidth(s + " " + by) + 10 < this.field_193979_N) {
 			this.drawString(this.fontRendererObj, s + " " + by, 2, this.height - 10, -1);
 		} else {
-			this.drawString(this.fontRendererObj, s, 2, this.height - 20, -1);
-			this.drawString(this.fontRendererObj, by, 2, this.height - 10, -1);
+			this.drawString(this.fontRendererObj, "1.12.2 " + by, 2, this.height - 10, -1);
 		}
 		this.drawString(this.fontRendererObj, "Resources copyright Mojang AB", this.field_193979_N, this.height - 10,
 				-1);

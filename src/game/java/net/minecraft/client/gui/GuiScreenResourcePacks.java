@@ -88,11 +88,12 @@ public class GuiScreenResourcePacks extends GuiScreen {
 			this.selectedResourcePacks.add(new ResourcePackListEntryDefault(this));
 		}
 
-		this.availableResourcePacksList = new GuiResourcePackAvailable(this.mc, 200, this.height,
+		int listWidth = Math.min(200, this.width / 2 - 8);
+		this.availableResourcePacksList = new GuiResourcePackAvailable(this.mc, listWidth, this.height,
 				this.availableResourcePacks);
-		this.availableResourcePacksList.setSlotXBoundsFromLeft(this.width / 2 - 4 - 200);
+		this.availableResourcePacksList.setSlotXBoundsFromLeft(this.width / 2 - 4 - listWidth);
 		this.availableResourcePacksList.registerScrollButtons(7, 8);
-		this.selectedResourcePacksList = new GuiResourcePackSelected(this.mc, 200, this.height,
+		this.selectedResourcePacksList = new GuiResourcePackSelected(this.mc, listWidth, this.height,
 				this.selectedResourcePacks);
 		this.selectedResourcePacksList.setSlotXBoundsFromLeft(this.width / 2 + 4);
 		this.selectedResourcePacksList.registerScrollButtons(7, 8);
