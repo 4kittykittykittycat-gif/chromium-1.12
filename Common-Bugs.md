@@ -25,9 +25,9 @@ What browsers do, and it can't be changed:
 | M6 | Alt+Tab or switch browser tab while playing, then return | The game pauses, no key stays pressed, one click locks again **passed (5)** |
 | M7 | Hold W, open the inventory, let go of W, close it | You don't keep walking **passed (5)** |
 | M8 | Go in and out of fullscreen while playing and in a menu | Mouse right both times, picture fills the screen, clicks land where the cursor is **passed (8, B-013)** |
-| M9 | Get kicked, lose the connection, change dimension, or crash while locked | The mouse is free on the next screen |
+| M9 | Get kicked, lose the connection, change dimension, or crash while locked | The mouse is free on the next screen **passed (kick and lost connection 19, Nether 6, context lost 5)** |
 | M10 | Refuse the lock | The game says "Click to continue". It doesn't freeze or ask every frame **passed (5)** |
-| M11 | Browser without raw mouse movement, or without any mouse lock | Uses a normal lock, or shows a clear message. No crash at start |
+| M11 | Browser without raw mouse movement, or without any mouse lock | Uses a normal lock, or shows a clear message. No crash at start **passed (25, B-037)** |
 | M12 | Move the mouse slowly, fast, and right after locking | No jumps, right sensitivity, also at 125% and 150% screen scaling |
 | M13 | Click, right click, middle click, and scroll while locked | All work, and scrolling moves one slot per notch **passed (6)** |
 
@@ -48,12 +48,12 @@ What browsers do, and it can't be changed:
 - [x] Close the tab without saving, then reopen: only the last moments may be missing, the world still opens. **passed (16, browser killed)**
 - [ ] Kill the browser in the middle of a save: the world still opens.
 - [ ] The inventory, ender chest, player position, time and the Nether and End are all kept.
-- [ ] Storage full: a clear message, no broken world.
-- [ ] Private window or blocked storage: a warning before playing that worlds won't be kept.
+- [x] Storage full: a clear message, no broken world. **passed (22, B-033)**
+- [x] Private window or blocked storage: a warning before playing that worlds won't be kept. **passed (23, B-035)**
 - [x] Same world opened in two tabs: the second one is refused. **passed (10, B-020)**
-- [ ] Export and import a world, also a big one. An imported world opens.
+- [x] Export and import a world, also a big one. An imported world opens. **passed (15; a 1.9 MB world, no very big one)**
 - [ ] Chunks don't reset to their old state or come back empty.
-- [ ] A broken world gives an error screen and doesn't stop the game from starting.
+- [x] A broken world gives an error screen and doesn't stop the game from starting. **passed (21, B-034: named in the list; broken chunks are made again)**
 - [ ] 1.12.2 uses its own storage. It never touches worlds or settings from our other versions.
 
 ## 4. Crashes and freezes
@@ -74,7 +74,7 @@ What browsers do, and it can't be changed:
 - [ ] No missing or see-through chunks, also at chunk edges and after going far away and back.
 - [ ] Light updates across chunk borders when placing and breaking torches.
 - [ ] Water, glass, ice and portals look right through each other.
-- [ ] Signs, chests, banners, beds, skulls, shulker boxes and item frames show up.
+- [ ] Signs, chests, banners, beds, skulls, shulker boxes and item frames show up. **passed (18, B-027; item frames not tested)**
 - [ ] Skins with see-through parts, both arm sizes, capes, and elytra with a cape.
 - [ ] Fog, sky, sun, moon, clouds, rain and snow. Crosshair visible on light and dark.
 - [ ] Block breaking, particles, enchantment shine, glowing outline.
@@ -93,7 +93,7 @@ What browsers do, and it can't be changed:
 - [ ] `/give`, `/summon`, `/tp`, `/effect`, `/gamemode` and tab completion work.
 - [ ] Fishing, brewing, anvils and enchanting, elytra, totems, the off hand and the attack cooldown.
 - [ ] Recipe book, advancements, villager trading, books, command blocks, lingering potions, fireballs, boats, TNT, shields.
-- [ ] Water flows the right way. Crops grow. Mobs spawn, move and despawn.
+- [ ] Water flows the right way. Crops grow. Mobs spawn, move and despawn. **water passed (16); crops and spawning: not tested**
 - [ ] The game speed stays right (20 ticks a second) and doesn't drift.
 
 ## 8. Online
@@ -101,7 +101,7 @@ What browsers do, and it can't be changed:
 - [x] Wrong address, server offline, wrong version, kick and lost connection each show a clear message and lead back to the menu. **passed (19, B-031, B-032)**
 - [x] The server sees the right version (340). **passed (19)**
 - [x] Leave and join 10 times: no leftover players, titles, boss bars or chat from the last server. **passed (19)**
-- [ ] Servers with a resource pack: accept, decline and a failed download.
+- [ ] Servers with a resource pack: accept, decline and a failed download. **accept passed (18); decline and failed download: not tested**
 - [x] Closing a realm doesn't throw the host out of the world. **passed (4)**
 - [ ] In Secure Mode, position corrections stay at a few a second, never one per packet.
 

@@ -277,26 +277,26 @@ Real cause: the list skipped it.
 Fix, and commit: the list names damaged worlds; their files are kept.
 Tested again in build: 21
 
-B-035 | open | worlds
+B-035 | fixed | worlds
 What happens: in a browser that blocks storage worlds are only kept in memory, and nobody says so.
 How to make it happen: block all site data for the page, open Singleplayer.
 Found in build: 22
 Real cause: the check was commented out in u2.
 Fix, and commit: switched on again; a screen warns before the world list.
-Tested again in build:
+Tested again in build: 23 (screen shows before the world list)
 
-B-036 | open | visual
+B-036 | fixed | visual
 What happens: at 320x240 the version text runs into "Current Account", and the Realms subtitle, the Controls labels and both resource pack lists are cut off.
 How to make it happen: a 320x240 window.
 Found in build: 23
 Real cause: fixed widths.
 Fix, and commit: shorter texts and narrower lists in small windows.
-Tested again in build:
+Tested again in build: 25
 
-B-037 | open | mouse
+B-037 | fixed | mouse
 What happens: in a browser that can't lock the mouse "Click to continue" stays for ever.
 How to make it happen: delete Element.prototype.requestPointerLock before the page starts, open a world.
 Found in build: 23
 Real cause: the same text was used for "refused" and "not possible".
 Fix, and commit: a text that says so and names browsers that work.
-Tested again in build:
+Tested again in build: 25
