@@ -477,47 +477,47 @@ Real cause: after the click the screen shows other buttons, with "Public" where 
 Fix, and commit: one click presses one button, and Private and Public wait 0.75 seconds after closing.
 Tested again in build: 59 (single and double clicks at six spots, the realm just closes)
 
-B-060 | open | login
+B-060 | fixed | login
 What happens: about 1 in 8 joins to an online-mode Java server fail with "Failed to verify username!".
 How to make it happen: sign in with a Java account and join the same online-mode server again and again.
 Found in build: 59 (found in 1.8.8 first, same code)
 Real cause: `wispcraft.js` made the server id with leading zeros, and lost a carry on negative numbers. Minecraft wants what `new BigInteger(hash).toString(16)` gives.
 Fix, and commit: the change from 1.8.8 (958516b). 20,000 random hashes compared with Java's BigInteger.
-Tested again in build: -
+Tested again in build: 60 (10 of 10 joins to an encrypted online-mode server)
 
 B-061 | open | freeze
 What happens: "Connecting to the server..." forever. It happens for every Java server and every realm, until the page is loaded again.
 How to make it happen: join a server or open Multiplayer once, then let the relay restart (or lose the Wi-Fi for a moment), and join again.
 Found in build: 60 (the other versions use the same wispcraft.js)
 Real cause: when the relay's connection ends, wispcraft keeps the dead one ("MuxTaskEnded") for everything after. The error was never told to the game, so it waited.
-Fix, and commit: it connects again and repeats the join, also when the browser says it is back online. If that fails too, the game gets a closed connection and shows its message.
+Fix, and commit: it connects again and repeats the join, also when the browser says it is back online. If that fails too, the game gets an error and shows its message after 2 seconds (it waited 25 seconds for a connection that was closed before it opened).
 Tested again in build: -
 
-B-062 | open | text
+B-062 | fixed | text
 What happens: "1 tries left" after two wrong passwords, and the hint on Players & Bans touches the headline under it.
 Found in build: 60
 Fix, and commit: "1 try left", the hint sits higher.
-Tested again in build: -
+Tested again in build: 63
 
-B-063 | open | wrong
+B-063 | fixed | wrong
 What happens: after leaving a Java server or realm, the server keeps the player for up to 30 seconds. Joining again gives "... is already playing on this world!".
 How to make it happen: join a realm as a guest, leave, join again within 15 seconds.
 Found in build: 61 (the other versions use the same wispcraft.js)
 Real cause: the library that talks to the relay never says that a connection inside it is over.
 Fix, and commit: leaving a server closes the relay connection, the next join makes a new one.
-Tested again in build: -
+Tested again in build: 63 (left and joined again three times, the host sees every leave at once)
 
-B-064 | open | text
+B-064 | fixed | text
 What happens: "Failed to connect to the server: undefined" when a server refuses the login with plain text or a translated line (white-list, ban, full server).
 Found in build: 61 (same file in the other versions)
 Real cause: only reasons with a "text" part were read.
 Fix, and commit: plain text, lists and Minecraft's own disconnect lines are read too.
-Tested again in build: -
+Tested again in build: 63 (plain text; the other kinds only in a small script)
 
-B-065 | open | wrong
+B-065 | fixed | wrong
 What happens: an unbanned player is banned again after the world is opened the next time.
 How to make it happen: Realms > Players & Bans, ban someone, unban, save and quit, open the world and the realm again.
 Found in build: 61 (1.8.8, 1.14.4 and 26.3 WASM have the same lines)
 Real cause: TeaVM's `TreeSet.remove` always answers "nothing removed" (its `add` stores something else than `remove` looks for), so the change was never marked for saving.
 Fix, and commit: ask with `contains` first.
-Tested again in build: -
+Tested again in build: 63 (unban, save and quit, open again)
