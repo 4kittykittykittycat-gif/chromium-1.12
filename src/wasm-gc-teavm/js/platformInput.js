@@ -747,11 +747,14 @@ async function initPlatformInput(inputImports) {
 
 	/** @type {Array} */
 	var frameFences = [];
+	/** When each fence of frameFences was made. @type {Array<number>} */
+	var frameFenceTimes = [];
 	var fenceContext = null;
 	var lastFrameEnd = 0.0;
 
 	/**
-	 * Never more than two frames wait for the graphics card. Nothing else makes the game wait for it: in the pause menu a
+	 * When more than two frames wait for the graphics card and it is more than 100 ms behind, the game waits for it.
+	 * (Waiting for every third frame made fast computers stutter.) Nothing else makes the game wait for it: in the pause menu a
 	 * frame is quickly made but slow to draw, and every frame that wasn't drawn yet stayed in memory until it was full.
 	 * @return {Promise|null} null when there is nothing to wait for
 	 */
@@ -761,6 +764,7 @@ async function initPlatformInput(inputImports) {
 		if(fenceContext !== gl) {
 			fenceContext = gl;
 			frameFences = [];
+			frameFenceTimes = [];
 		}
 		if(webglGLESVer < 300) {
 			// WebGL 1 can't ask how far the card is, only wait for it. That costs time, so only a slow computer does.
@@ -773,6 +777,7 @@ async function initPlatformInput(inputImports) {
 		if(!fence) return null;
 		gl.flush();
 		frameFences.push(fence);
+		frameFenceTimes.push(performance.now());
 		if(isGPUReady(gl)) return null;
 		return new Promise(function(resolve) {
 			const giveUpAt = performance.now() + 5000.0;
@@ -781,6 +786,7 @@ async function initPlatformInput(inputImports) {
 					resolve();
 				}else if(gl.isContextLost() || performance.now() > giveUpAt) {
 					frameFences = [];
+					frameFenceTimes = [];
 					resolve();
 				}else {
 					window.setTimeout(check, 1);
@@ -796,8 +802,9 @@ async function initPlatformInput(inputImports) {
 	function isGPUReady(gl) {
 		while(frameFences.length > 0 && gl.getSyncParameter(frameFences[0], gl.SYNC_STATUS) === gl.SIGNALED) {
 			gl.deleteSync(frameFences.shift());
+			frameFenceTimes.shift();
 		}
-		return frameFences.length <= 2;
+		return frameFences.length <= 2 || performance.now() - frameFenceTimes[0] < 100.0;
 	}
 
 	/**

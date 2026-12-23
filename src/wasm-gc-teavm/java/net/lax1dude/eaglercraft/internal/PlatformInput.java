@@ -89,8 +89,8 @@ public class PlatformInput {
 
 	private static int mouseX = 0;
 	private static int mouseY = 0;
-	private static float mouseDX = 0.0f;
-	private static float mouseDY = 0.0f;
+	private static double mouseDX = 0.0;
+	private static double mouseDY = 0.0;
 	private static float mouseDWheel = 0.0f;
 	private static boolean enableRepeatEvents = true;
 	private static boolean isWindowFocused = true;
@@ -198,10 +198,10 @@ public class PlatformInput {
 		int getPosY();
 
 		@JSProperty
-		int getMovementX();
+		double getMovementX();
 
 		@JSProperty
-		int getMovementY();
+		double getMovementY();
 
 		@JSProperty
 		int getButton();
@@ -795,14 +795,16 @@ public class PlatformInput {
 	public static native boolean isPointerLocked();
 
 	public static int mouseGetDX() {
+		// what is less than one step stays for the next frame, or slow movement would be lost
 		int ret = (int)mouseDX;
-		mouseDX = 0.0f;
+		mouseDX -= ret;
 		return ret;
 	}
 
 	public static int mouseGetDY() {
+		// what is less than one step stays for the next frame, or slow movement would be lost
 		int ret = (int)mouseDY;
-		mouseDY = 0.0f;
+		mouseDY -= ret;
 		return ret;
 	}
 

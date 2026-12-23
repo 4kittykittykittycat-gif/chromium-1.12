@@ -529,3 +529,9 @@ Found in build: 64 (1.8.8, 1.14.4 and 26.3 WASM have the same lines)
 Real cause: "Done" is placed at a quarter of the height plus 144, the other buttons around the middle. On more than 304 lines they meet.
 Fix, and commit: never higher than under the last button.
 Tested again in build: 65 (1920x1080 at GUI scale 1, 2 and 3)
+
+B-067 | fixed | the mouse seems stuck while moving
+- how: turn slowly, or play at a high frame rate.
+- cause 1: movement was read as whole numbers, and what was below one step was thrown away every frame.
+- cause 2: the game waited for the graphics card as soon as more than two frames were on their way, so frames came unevenly.
+- fix: fractions are kept for the next frame (`PlatformInput.java`); the game only waits when the card is more than 100 ms behind (`platformInput.js`).
