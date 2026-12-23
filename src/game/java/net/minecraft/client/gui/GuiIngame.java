@@ -333,8 +333,8 @@ public class GuiIngame extends Gui {
 		GlStateManager.popMatrix();
 		scoreobjective1 = scoreboard.getObjectiveInDisplaySlot(0);
 
-		if (!this.mc.gameSettings.keyBindPlayerList.isKeyDown() || this.mc.isIntegratedServerRunning()
-				&& this.mc.player.connection.getPlayerInfoMap().size() <= 1 && scoreobjective1 == null) {
+		if (!this.mc.gameSettings.keyBindPlayerList.isKeyDown() || this.mc.player.connection.getPlayerInfoMap().isEmpty()
+				&& scoreobjective1 == null) {
 			this.overlayPlayerList.updatePlayerList(false);
 		} else {
 			this.overlayPlayerList.updatePlayerList(true);

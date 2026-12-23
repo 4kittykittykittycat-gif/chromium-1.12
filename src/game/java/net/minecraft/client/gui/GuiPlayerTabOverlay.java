@@ -78,7 +78,8 @@ public class GuiPlayerTabOverlay extends Gui {
 
 		for (NetworkPlayerInfo networkplayerinfo : list) {
 			int k = this.mc.fontRendererObj.getStringWidth(
-					eaglercraftonline.ChromiumTag.prefix(networkplayerinfo.getGameProfile().getName())
+					eaglercraftonline.ChromiumTag.tabPrefix(networkplayerinfo.getGameProfile().getName(),
+							this.getPlayerName(networkplayerinfo))
 							+ this.getPlayerName(networkplayerinfo));
 			i = Math.max(i, k);
 
@@ -186,7 +187,7 @@ public class GuiPlayerTabOverlay extends Gui {
 				}
 
 				String s4 = this.getPlayerName(networkplayerinfo1);
-				String tag = eaglercraftonline.ChromiumTag.prefix(networkplayerinfo1.getGameProfile().getName());
+				String tag = eaglercraftonline.ChromiumTag.tabPrefix(networkplayerinfo1.getGameProfile().getName(), s4);
 
 				if (networkplayerinfo1.getGameType() == GameType.SPECTATOR) {
 					this.mc.fontRendererObj.drawStringWithShadow(tag + TextFormatting.ITALIC + s4, (float) j2, (float) k2,

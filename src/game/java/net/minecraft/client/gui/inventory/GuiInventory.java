@@ -140,7 +140,9 @@ public class GuiInventory extends InventoryEffectRenderer implements IRecipeShow
 		RenderManager rendermanager = Minecraft.getMinecraft().getRenderManager();
 		rendermanager.setPlayerViewY(180.0F);
 		rendermanager.setRenderShadow(false);
+		eaglercraftonline.ChromiumTag.inMenu = true;
 		rendermanager.doRenderEntity(ent, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, false);
+		eaglercraftonline.ChromiumTag.inMenu = false;
 		rendermanager.setRenderShadow(true);
 		ent.renderYawOffset = f;
 		ent.rotationYaw = f1;

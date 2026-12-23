@@ -388,7 +388,8 @@ public abstract class RenderLivingBase<T extends EntityLivingBase> extends Rende
 			}
 		}
 
-		return Minecraft.isGuiEnabled() && entity != this.renderManager.renderViewEntity && flag
+		return Minecraft.isGuiEnabled() && (entity != this.renderManager.renderViewEntity
+				|| eaglercraftonline.ChromiumTag.showsOwn(entity)) && flag
 				&& !entity.isBeingRidden();
 	}
 }

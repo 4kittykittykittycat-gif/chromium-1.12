@@ -427,8 +427,24 @@
 		if (/^[A-Za-z0-9_]{3,16}$/.test(name)) b.mcName = name;
 		return fetch(API + "/api/inbox", { method: "POST", credentials: "omit", cache: "no-store", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify(b) }).then(function (r) { return r.json(); });
 	}
+	/* The player's own logo: always there, since they play on this client. Its colour is the one the account server
+	   gave last, kept on this device. */
+	var MINE = "chromium.tag.v1";
+	function withOwn(out, name) {
+		if (!/^\w{2,16}$/.test(name)) return out;
+		var kind = "", at = name.toLowerCase() + ":";
+		try { kind = localStorage.getItem(MINE) || ""; } catch (e) { }
+		if (kind !== "owner" && kind !== "media") kind = "player";
+		var said = out.split("\n").filter(function (l) { return l.indexOf(at) === 0; })[0];
+		if (said) {
+			if (said !== at + kind) try { localStorage.setItem(MINE, said.slice(at.length)); } catch (e) { }
+			return out;
+		}
+		return (out ? out + "\n" : "") + at + kind;
+	}
 	/* arg: "<server address or empty>\t<name in game>". Returns "name:kind" lines (kind: owner, media, player). */
-	window.__eaglercraftOnlineTag = function (arg) {
+	window.__eaglercraftOnlineTag = function (arg) { return withOwn(others(arg), String(arg).split("\t")[1] || ""); };
+	function others(arg) {
 		var p = String(arg).split("\t"), key = serverKey(p[0]), name = p[1] || "", now = Date.now(), tok = token();
 		if (key !== S.key) { S.key = key; S.out = ""; S.at = 0; S.wait = 0; }
 		if (!tok) { S.out = ""; return ""; }
@@ -447,5 +463,5 @@
 				.map(function (h) { return h.mc + ":" + (h.icon === "owner" || h.icon === "media" ? h.icon : "player"); }).join("\n");
 		}, function () { S.busy = false; if (S.key === key) S.wait = RETRY; });
 		return S.out;
-	};
+	}
 })();
