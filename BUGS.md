@@ -530,8 +530,10 @@ Real cause: "Done" is placed at a quarter of the height plus 144, the other butt
 Fix, and commit: never higher than under the last button.
 Tested again in build: 65 (1920x1080 at GUI scale 1, 2 and 3)
 
-B-067 | fixed | the mouse seems stuck while moving
-- how: turn slowly, or play at a high frame rate.
-- cause 1: movement was read as whole numbers, and what was below one step was thrown away every frame.
-- cause 2: the game waited for the graphics card as soon as more than two frames were on their way, so frames came unevenly.
-- fix: fractions are kept for the next frame (`PlatformInput.java`); the game only waits when the card is more than 100 ms behind (`platformInput.js`).
+B-067 | fixed | wrong
+What happens: the mouse feels like it gets stuck while moving.
+How to make it happen: turn slowly, or play at a high frame rate.
+Found in build: 68 (1.8.8, 1.14.4 and 26.3 Rust had it too)
+Real cause: movement was read as whole numbers, and what was below one step was thrown away every frame. The game also waited for the graphics card as soon as more than two frames were on their way, so frames came unevenly.
+Fix, and commit: 9c6de1d. The rest is kept for the next frame (`PlatformInput.java`); the game only waits when the card is more than 100 ms behind (`platformInput.js`).
+Tested again in build: 70 (200 moves of 0.4: 24.3 to 36.3 degrees; without raw movement 24.1 to 36.2; M1 to M13)
