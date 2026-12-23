@@ -7,9 +7,9 @@ Plan, in order:
 4. Mouse lock and input (Common-Bugs 1 and 2).
 5. Servers through our Wisp. 6. Realms, logins, tag, Regions, Top servers. 7. Bug list, then the long test twice.
 
-Milestones: 1 compiles - yes; 2 menu - yes (build 1); 3 world - yes (build 1); 4 online - yes (build 19: Java 1.12.2 protocol server and a hosted realm, both through a local Wisp); 5 ours, everything tested - see below.
+Milestones: 1 compiles - yes; 2 menu - yes (build 1); 3 world - yes (build 1); 4 online - yes (build 19: Java 1.12.2 protocol server and a hosted realm, both through a local Wisp); 5 ours, everything tested - yes (build 59).
 
-State at build 59: every bug in `BUGS.md` is fixed and tested again, except B-001 ("not planned") and B-043 ("not ours"). Secure Mode, the launcher's account link and the realm list were checked once more. Left: the long test twice in a row on build 59, running now.
+State at build 59: every bug in `BUGS.md` is fixed and tested again, except B-001 ("not planned") and B-043 ("not ours"). Secure Mode, the launcher's account link and the realm list were checked once more. The long test passed twice in a row on build 59 (21 of 21 checks each, no errors, no frame over 0.7 seconds, memory at most 0.95 GB).
 
 Tested only by maz_35: Microsoft sign-in, a real online-mode server, real FPS, how the sound is, a real mouse at 125% and 150%.
 

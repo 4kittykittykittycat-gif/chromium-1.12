@@ -66,7 +66,7 @@ What browsers do, and it can't be changed:
 - [x] Out of memory: a clear message, not a frozen picture. **passed (37, simulated)**
 - [x] The singleplayer server crashes: error screen, back to the menu, and you can open a world again. **passed (33, B-044)**
 - [x] Importing a resource pack, also a broken one: no crash. **passed (30, B-040, B-041)**
-- [ ] No freeze when loading a world, changing dimension, or resizing the window.
+- [x] No freeze when loading a world, changing dimension, or resizing the window. **passed (38 resizing; 59: no frame over 0.7 seconds in both long tests)**
 - [x] Browser too old: says which one is needed. No blank page. **passed (38, B-047)**
 
 ## 5. Things that look wrong
