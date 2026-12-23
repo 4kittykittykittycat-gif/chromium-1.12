@@ -287,7 +287,7 @@ public final class RealmGuard {
 				Waiting w = waiting.get(p.getUniqueID());
 				int tries = w != null ? ++w.tries : MAX_TRIES;
 				if (tries >= MAX_TRIES) h.func_194028_b("Wrong password too many times.");
-				else say(p, "Wrong password. " + (MAX_TRIES - tries) + " tries left.", TextFormatting.RED);
+				else say(p, "Wrong password. " + (MAX_TRIES - tries) + (MAX_TRIES - tries == 1 ? " try left." : " tries left."), TextFormatting.RED);
 			}
 			return true;
 		}

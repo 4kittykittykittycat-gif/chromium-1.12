@@ -484,3 +484,17 @@ Found in build: 59 (found in 1.8.8 first, same code)
 Real cause: `wispcraft.js` made the server id with leading zeros, and lost a carry on negative numbers. Minecraft wants what `new BigInteger(hash).toString(16)` gives.
 Fix, and commit: the change from 1.8.8 (958516b). 20,000 random hashes compared with Java's BigInteger.
 Tested again in build: -
+
+B-061 | open | freeze
+What happens: "Connecting to the server..." forever. It happens for every Java server and every realm, until the page is loaded again.
+How to make it happen: join a server or open Multiplayer once, then let the relay restart (or lose the Wi-Fi for a moment), and join again.
+Found in build: 60 (the other versions use the same wispcraft.js)
+Real cause: when the relay's connection ends, wispcraft keeps the dead one ("MuxTaskEnded") for everything after. The error was never told to the game, so it waited.
+Fix, and commit: it connects again and repeats the join, also when the browser says it is back online. If that fails too, the game gets a closed connection and shows its message.
+Tested again in build: -
+
+B-062 | open | text
+What happens: "1 tries left" after two wrong passwords, and the hint on Players & Bans touches the headline under it.
+Found in build: 60
+Fix, and commit: "1 try left", the hint sits higher.
+Tested again in build: -
