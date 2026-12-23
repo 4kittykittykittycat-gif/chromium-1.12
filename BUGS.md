@@ -498,3 +498,18 @@ What happens: "1 tries left" after two wrong passwords, and the hint on Players 
 Found in build: 60
 Fix, and commit: "1 try left", the hint sits higher.
 Tested again in build: -
+
+B-063 | open | wrong
+What happens: after leaving a Java server or realm, the server keeps the player for up to 30 seconds. Joining again gives "... is already playing on this world!".
+How to make it happen: join a realm as a guest, leave, join again within 15 seconds.
+Found in build: 61 (the other versions use the same wispcraft.js)
+Real cause: the library that talks to the relay never says that a connection inside it is over.
+Fix, and commit: leaving a server closes the relay connection, the next join makes a new one.
+Tested again in build: -
+
+B-064 | open | text
+What happens: "Failed to connect to the server: undefined" when a server refuses the login with plain text or a translated line (white-list, ban, full server).
+Found in build: 61 (same file in the other versions)
+Real cause: only reasons with a "text" part were read.
+Fix, and commit: plain text, lists and Minecraft's own disconnect lines are read too.
+Tested again in build: -
