@@ -9,7 +9,7 @@ Plan, in order:
 
 Milestones: 1 compiles - yes; 2 menu - yes (build 1); 3 world - yes (build 1); 4 online - yes (build 19: Java 1.12.2 protocol server and a hosted realm, both through a local Wisp); 5 ours, everything tested - yes (build 59).
 
-State at build 59: every bug in `BUGS.md` is fixed and tested again, except B-001 ("not planned") and B-043 ("not ours"). Secure Mode, the launcher's account link and the realm list were checked once more. The long test passed twice in a row on build 59 (21 of 21 checks each, no errors, no frame over 0.7 seconds, memory at most 0.95 GB).
+State at build 59: every bug in `BUGS.md` is fixed and tested again, except B-001 ("not planned") and B-043 ("not ours"). Secure Mode, the launcher's account link and the realm list were checked once more. The long test passed twice in a row on build 59 (21 of 21 checks each, no errors, no frame over 0.7 seconds; memory 0.65 to 0.95 GB in a world, once 1.74 GB for a moment right after switching to Fancy and render distance 8 in run 2, back at 0.9 GB in the next reading).
 
 Tested only by maz_35: Microsoft sign-in, a real online-mode server, real FPS, how the sound is, a real mouse at 125% and 150%.
 
