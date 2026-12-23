@@ -537,3 +537,11 @@ Found in build: 68 (1.8.8, 1.14.4 and 26.3 Rust had it too)
 Real cause: movement was read as whole numbers, and what was below one step was thrown away every frame. The game also waited for the graphics card as soon as more than two frames were on their way, so frames came unevenly.
 Fix, and commit: 9c6de1d. The rest is kept for the next frame (`PlatformInput.java`); the game only waits when the card is more than 100 ms behind (`platformInput.js`).
 Tested again in build: 70 (200 moves of 0.4: 24.3 to 36.3 degrees; without raw movement 24.1 to 36.2; M1 to M13)
+
+B-068 | fixed | wrong
+Chromium tag missing: chat formats other than `<name> hi` and `name: hi`, singleplayer, and every game opened without a signed-in launcher account.
+How to make it happen: a server with `name ➜ hi`, a colour on every letter or a nickname; or open the HTML by itself.
+Real cause: the sender was only looked for before the first `:` or `>`, among tagged names; the page answered nothing without an account or a server.
+Fix, and commit: 925d3e5. The sender is the first player of the tab list in the line, by a clickable name or by its words, with all colours removed (`ChromiumTag.sender`). The player's own name always has the logo, in the colour the account server gave last. The own name shows over the head in F5, and the tab list opens in singleplayer.
+Tested again in build: 71 (without an account: seven formats, a stranger naming me and "joined the game" without logo, tab list, F5, none in the inventory; with one: realm with a friend, red and gray)
+
