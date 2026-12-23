@@ -485,13 +485,13 @@ Real cause: `wispcraft.js` made the server id with leading zeros, and lost a car
 Fix, and commit: the change from 1.8.8 (958516b). 20,000 random hashes compared with Java's BigInteger.
 Tested again in build: 60 (10 of 10 joins to an encrypted online-mode server)
 
-B-061 | open | freeze
+B-061 | fixed | freeze
 What happens: "Connecting to the server..." forever. It happens for every Java server and every realm, until the page is loaded again.
 How to make it happen: join a server or open Multiplayer once, then let the relay restart (or lose the Wi-Fi for a moment), and join again.
 Found in build: 60 (the other versions use the same wispcraft.js)
 Real cause: when the relay's connection ends, wispcraft keeps the dead one ("MuxTaskEnded") for everything after. The error was never told to the game, so it waited.
 Fix, and commit: it connects again and repeats the join, also when the browser says it is back online. If that fails too, the game gets an error and shows its message after 2 seconds (it waited 25 seconds for a connection that was closed before it opened).
-Tested again in build: -
+Tested again in build: 63 (relay restarted while in the menu, joined again)
 
 B-062 | fixed | text
 What happens: "1 tries left" after two wrong passwords, and the hint on Players & Bans touches the headline under it.
@@ -522,10 +522,10 @@ Real cause: TeaVM's `TreeSet.remove` always answers "nothing removed" (its `add`
 Fix, and commit: ask with `contains` first.
 Tested again in build: 63 (unban, save and quit, open again)
 
-B-066 | open | wrong
+B-066 | fixed | wrong
 What happens: "Done" covers Private, Public or "Players & Bans" on the Realms screen of the pause menu.
 How to make it happen: 1920x1080, GUI scale 2 or 3, Escape, Realms.
 Found in build: 64 (1.8.8, 1.14.4 and 26.3 WASM have the same lines)
 Real cause: "Done" is placed at a quarter of the height plus 144, the other buttons around the middle. On more than 304 lines they meet.
 Fix, and commit: never higher than under the last button.
-Tested again in build: -
+Tested again in build: 65 (1920x1080 at GUI scale 1, 2 and 3)

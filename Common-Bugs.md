@@ -62,7 +62,7 @@ What browsers do, and it can't be changed:
 - [x] Damaged settings file: goes back to defaults, doesn't crash. **passed (7)**
 - [x] The graphics context gets lost (force it with `WEBGL_lose_context`): recovers or shows a clear message, and the world is saved. **passed (5)**
 - [x] The tab sits in the background for 10 minutes: no freeze, no huge catch-up, no kick from your own world. **passed (36: 10.7 minutes hidden with a guest in a realm, 20.00 ticks a second)**
-- [x] No memory leak from changing dimension, rejoining worlds, or reloading resource packs. **passed (28 to 31: rejoin 5 times, 16 dimension changes, 8 resource reloads, B-038)**
+- [x] No memory leak from changing dimension, rejoining worlds, or reloading resource packs. **passed (65, and 28 to 31: rejoin 5 times, 16 dimension changes, 8 resource reloads, B-038)**
 - [x] Out of memory: a clear message, not a frozen picture. **passed (37, simulated)**
 - [x] The singleplayer server crashes: error screen, back to the menu, and you can open a world again. **passed (33, B-044)**
 - [x] Importing a resource pack, also a broken one: no crash. **passed (30, B-040, B-041)**
