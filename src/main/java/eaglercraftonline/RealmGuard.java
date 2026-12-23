@@ -363,7 +363,9 @@ public final class RealmGuard {
 			say(host, "Banned " + name + ". They can't join this world's realm anymore.", TextFormatting.YELLOW);
 			break;
 		case "unban":
-			if (acc.banned.remove(key)) {
+			// TeaVM's TreeSet.remove always answers false: an unban was never saved
+			if (acc.banned.contains(key)) {
+				acc.banned.remove(key);
 				acc.markDirty();
 				say(host, "Unbanned " + name + ".", TextFormatting.GREEN);
 			} else {

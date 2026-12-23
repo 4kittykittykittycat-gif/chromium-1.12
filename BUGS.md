@@ -513,3 +513,11 @@ Found in build: 61 (same file in the other versions)
 Real cause: only reasons with a "text" part were read.
 Fix, and commit: plain text, lists and Minecraft's own disconnect lines are read too.
 Tested again in build: -
+
+B-065 | open | wrong
+What happens: an unbanned player is banned again after the world is opened the next time.
+How to make it happen: Realms > Players & Bans, ban someone, unban, save and quit, open the world and the realm again.
+Found in build: 61 (1.8.8, 1.14.4 and 26.3 WASM have the same lines)
+Real cause: TeaVM's `TreeSet.remove` always answers "nothing removed" (its `add` stores something else than `remove` looks for), so the change was never marked for saving.
+Fix, and commit: ask with `contains` first.
+Tested again in build: -
