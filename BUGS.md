@@ -476,3 +476,11 @@ Found in build: 58 (every build with Realms; 1.8.8 has the same lines)
 Real cause: after the click the screen shows other buttons, with "Public" where "Close Realm" was, and the click loop goes on with those (vanilla's loop does that too).
 Fix, and commit: one click presses one button, and Private and Public wait 0.75 seconds after closing.
 Tested again in build: 59 (single and double clicks at six spots, the realm just closes)
+
+B-060 | open | login
+What happens: about 1 in 8 joins to an online-mode Java server fail with "Failed to verify username!".
+How to make it happen: sign in with a Java account and join the same online-mode server again and again.
+Found in build: 59 (found in 1.8.8 first, same code)
+Real cause: `wispcraft.js` made the server id with leading zeros, and lost a carry on negative numbers. Minecraft wants what `new BigInteger(hash).toString(16)` gives.
+Fix, and commit: the change from 1.8.8 (958516b). 20,000 random hashes compared with Java's BigInteger.
+Tested again in build: -
