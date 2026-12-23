@@ -31,7 +31,8 @@ public class RealmHostScreen extends GuiScreen {
 			this.buttonList.add(new GuiButton(6, cx + 2, cy + 14, 98, 20, "Public"));
 			this.enableHostButtons();
 		}
-		int doneY = this.height / 4 + 120 + 24 > this.height - 26 ? this.height - 26 : this.height / 4 + 144;
+		// below the other buttons also where the GUI is small on a big screen, there height / 4 is higher than the middle
+		int doneY = Math.min(this.height - 26, Math.max(this.height / 4 + 144, cy + 74));
 		this.buttonList.add(new GuiButton(0, cx - 100, doneY, 200, 20, I18n.format("gui.done")));
 	}
 

@@ -521,3 +521,11 @@ Found in build: 61 (1.8.8, 1.14.4 and 26.3 WASM have the same lines)
 Real cause: TeaVM's `TreeSet.remove` always answers "nothing removed" (its `add` stores something else than `remove` looks for), so the change was never marked for saving.
 Fix, and commit: ask with `contains` first.
 Tested again in build: 63 (unban, save and quit, open again)
+
+B-066 | open | wrong
+What happens: "Done" covers Private, Public or "Players & Bans" on the Realms screen of the pause menu.
+How to make it happen: 1920x1080, GUI scale 2 or 3, Escape, Realms.
+Found in build: 64 (1.8.8, 1.14.4 and 26.3 WASM have the same lines)
+Real cause: "Done" is placed at a quarter of the height plus 144, the other buttons around the middle. On more than 304 lines they meet.
+Fix, and commit: never higher than under the last button.
+Tested again in build: -
