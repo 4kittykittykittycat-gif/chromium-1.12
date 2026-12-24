@@ -19,7 +19,7 @@ State at build 65: the whole list below was run on the finished HTML of build 65
 - Long test: 56.7 minutes, no crash, 0 errors, memory level; world opened again 5 times with nothing missing.
 
 Build 70 (GitHub counts every run; build 68 is the "build 65" of the list above): slow mouse movement and even frames (B-067). M1 to M13 passed. The rest was not repeated.
-Build 71: the Chromium tag works with any chat formatting, in singleplayer and without an account (B-068). Only that was tested.
+Build 72: the Chromium tag works with any chat formatting, in singleplayer and without an account (B-068). Only that was tested.
 
 State at build 59: every bug in `BUGS.md` is fixed and tested again, except B-001 ("not planned") and B-043 ("not ours"). Secure Mode, the launcher's account link and the realm list were checked once more. The long test passed twice in a row on build 59 (21 of 21 checks each, no errors, no frame over 0.7 seconds; memory 0.65 to 0.95 GB in a world, once 1.74 GB for a moment right after switching to Fancy and render distance 8 in run 2, back at 0.9 GB in the next reading).
 

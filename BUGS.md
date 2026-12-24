@@ -543,5 +543,5 @@ Chromium tag missing: chat formats other than `<name> hi` and `name: hi`, single
 How to make it happen: a server with `name ➜ hi`, a colour on every letter or a nickname; or open the HTML by itself.
 Real cause: the sender was only looked for before the first `:` or `>`, among tagged names; the page answered nothing without an account or a server.
 Fix, and commit: 925d3e5. The sender is the first player of the tab list in the line, by a clickable name or by its words, with all colours removed (`ChromiumTag.sender`). The player's own name always has the logo, in the colour the account server gave last. The own name shows over the head in F5, and the tab list opens in singleplayer.
-Tested again in build: 71 (without an account: seven formats, a stranger naming me and "joined the game" without logo, tab list, F5, none in the inventory; with one: realm with a friend, red and gray)
+Tested again in build: 72 (without an account: seven formats, a stranger naming me and "joined the game" without logo, tab list, F5, none in the inventory; with one: realm with a friend, red and gray)
 
